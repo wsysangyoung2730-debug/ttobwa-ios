@@ -9,6 +9,9 @@ struct PersonEditor: View {
     @State private var showPreferences: Bool
     @State private var showContacts: Bool
     @State private var prompt: Prompt?
+    @State private var choosingContact = false
+    @State private var contactNotice: String?
+    @State private var phoneChoices: [String] = []
     @FocusState private var isNaming: Bool
 
     private let person: Person?
@@ -41,6 +44,7 @@ struct PersonEditor: View {
     var body: some View {
         NavigationStack {
             Form {
+                if person == nil { importContact }
                 identity
                 meeting
                 if person == nil {
@@ -72,6 +76,12 @@ struct PersonEditor: View {
                 }
             }
             .alert(item: $prompt, content: alert)
+            .sheet(isPresented: $choosingContact) {
+                SingleContactPicker { selection in
+                    choosingContact = false
+                    if let selection { receive(selection) }
+                }
+            }
             .onChange(of: draft.relation) { _, relation in
                 withAnimation {
                     showDetails = relation != .acquaintance || draft.hasDetails
@@ -81,6 +91,33 @@ struct PersonEditor: View {
             .onAppear { if person == nil && draft.name.isEmpty { isNaming = true } }
         }
         .interactiveDismissDisabled(draft != original)
+    }
+
+    private var importContact: some View {
+        Section {
+            Button("연락처에서 한 명 선택", systemImage: "person.crop.circle.badge.plus") {
+                isNaming = false
+                choosingContact = true
+            }
+            .accessibilityIdentifier("person.contact")
+        } footer: {
+            Text(contactNotice ?? "이름, 소속, 전화번호, 양력 생일의 빈칸만 채워요. 저장 전에 수정할 수 있어요.")
+        }
+    }
+
+    private func receive(_ selection: ContactSelection) {
+        phoneChoices = selection.phones
+        let fields = draft.fillFromContact(selection)
+        var message = fields.isEmpty ? "새로 채울 항목이 없어요." : fields.joined(separator: " · ") + " 항목을 채웠어요."
+        if selection.skippedBirthday {
+            message += " 양력으로 확인되지 않은 생일은 건너뛰었어요."
+        }
+        if !selection.phones.isEmpty {
+            showContacts = true
+            if selection.phones.count > 1 { message += " 연락처에서 사용할 번호를 골라 주세요." }
+        }
+        if selection.birthday != nil { showDetails = true }
+        contactNotice = message
     }
 
     private var identity: some View {
@@ -148,6 +185,13 @@ struct PersonEditor: View {
                 TextField("전화번호", text: $draft.phone)
                     .textContentType(.telephoneNumber)
                     .keyboardType(.phonePad)
+                if phoneChoices.count > 1 {
+                    Menu("선택한 연락처의 다른 번호 보기", systemImage: "phone.circle") {
+                        ForEach(phoneChoices, id: \.self) { number in
+                            Button(number) { draft.phone = number }
+                        }
+                    }
+                }
                 TextField("인스타그램 아이디 또는 프로필 주소", text: $draft.instagram)
                     .keyboardType(.asciiCapable)
                     .textInputAutocapitalization(.never)
@@ -177,7 +221,7 @@ struct PersonEditor: View {
                   message: Text("이 사람의 메모와 추억, 사진도 함께 삭제돼요. 되돌릴 수 없어요."),
                   primaryButton: .destructive(Text("삭제"), action: delete), secondaryButton: .cancel(Text("취소")))
         case .duplicate:
-            Alert(title: Text("같은 이름이 이미 있어요"),
+            Alert(title: Text("같은 이름이나 전화번호가 있어요"),
                   message: Text("다른 사람이라면 별도 프로필로 저장할 수 있어요."),
                   primaryButton: .default(Text("별도로 저장"), action: save), secondaryButton: .cancel(Text("취소")))
         case .failure:
@@ -188,12 +232,14 @@ struct PersonEditor: View {
 
     private func confirmSave() {
         guard draft.canSave else { return }
-        let name = draft.name.trimmed
-        if name != person?.name {
-            var request = FetchDescriptor<Person>(predicate: #Predicate { $0.name == name })
-            request.fetchLimit = 1
+        if draft.name.trimmed != original.name || draft.phone.trimmed != original.phone {
+            var request = FetchDescriptor<Person>()
+            request.propertiesToFetch = [\.id, \.name, \.phone]
             do {
-                if try !context.fetch(request).isEmpty {
+                let possibleDuplicate = try context.fetch(request).contains {
+                    $0.id != person?.id && draft.duplicates($0)
+                }
+                if possibleDuplicate {
                     prompt = .duplicate
                     return
                 }

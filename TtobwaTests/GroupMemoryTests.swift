@@ -73,6 +73,38 @@ final class GroupMemoryTests: XCTestCase {
         XCTAssertFalse(context.hasChanges)
     }
 
+    func testSQLiteLoadsParticipantsByIDAndStoresThePhotoAfterReopening() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let schema = Schema([Person.self, Memo.self, MemoryEvent.self, FollowUp.self])
+        let config = ModelConfiguration(schema: schema, url: folder.appendingPathComponent("group.store"),
+                                        cloudKitDatabase: .none)
+        let image = Data(repeating: 0xA5, count: 128 * 1024)
+        do {
+            let store = try ModelContainer(for: schema, configurations: config)
+            let context = ModelContext(store)
+            let first = Person(name: "해원")
+            let second = Person(name: "다연")
+            context.insert(first)
+            context.insert(second)
+            try context.save()
+
+            var draft = MemoryDraft(person: first, source: .memory(nil))
+            draft.title = "야유회"
+            draft.photo = image
+            draft.additionalPersonIDs = [second.id]
+            try draft.save(for: first, in: context)
+        }
+
+        let store = try ModelContainer(for: schema, configurations: config)
+        let read = ModelContext(store)
+        let saved = try read.fetch(FetchDescriptor<MemoryEvent>())
+        XCTAssertEqual(saved.count, 2)
+        XCTAssertEqual(Set(saved.compactMap { $0.person?.name }), ["해원", "다연"])
+        XCTAssertTrue(saved.allSatisfy { $0.photo == image })
+    }
+
     func testFirstMeetingRemainsSpecificToOnePerson() throws {
         let context = ModelContext(try Storage.makeContainer(inMemory: true))
         let host = Person(name: "여름")

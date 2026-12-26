@@ -6,6 +6,7 @@ struct ProfileDraft: Equatable {
     var relation: Relation
     var isFavorite = false
     var photo: Data?
+    var circles: [String] = []
     var organization = ""
     var occupation = ""
     var metPlace = ""
@@ -27,6 +28,7 @@ struct ProfileDraft: Equatable {
         name = person.name
         isFavorite = person.isFavorite
         photo = person.photo
+        circles = person.circles
         organization = person.organization
         occupation = person.occupation
         metPlace = person.metPlace
@@ -54,6 +56,7 @@ struct ProfileDraft: Equatable {
         person.relation = relation
         person.isFavorite = isFavorite
         person.photo = photo
+        person.circles = circles
         person.organization = organization.trimmed
         person.occupation = occupation.trimmed
         person.metPlace = metPlace.trimmed

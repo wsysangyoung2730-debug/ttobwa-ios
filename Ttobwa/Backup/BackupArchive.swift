@@ -145,7 +145,7 @@ struct BackupArchive: Codable, Sendable {
         try decode(readBytes(of: file, limit: maxBytes))
     }
 
-    private static func readBytes(of file: URL, limit: Int = SecureBackup.maxFileBytes) throws -> Data {
+    static func readBytes(of file: URL, limit: Int = SecureBackup.maxFileBytes) throws -> Data {
         let metadata = try file.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
         guard metadata.isRegularFile == true else { throw BackupFailure.unreadable }
         if let size = metadata.fileSize, size > limit { throw BackupFailure.tooLarge }

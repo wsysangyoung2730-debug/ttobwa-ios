@@ -25,6 +25,7 @@
 		53E46502DE2B419DF0C315E0 /* RecordSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8C27D87B05174DB4F800F76 /* RecordSearch.swift */; };
 		571ECFA12F23638479F3EAF2 /* BackupStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 424D10A9D2632068C39AD0F5 /* BackupStore.swift */; };
 		5A616197C7E8B28BD1DADAEA /* TimelineYear.swift in Sources */ = {isa = PBXBuildFile; fileRef = F740A1E30FF7DEF59E59B930 /* TimelineYear.swift */; };
+		5F141E07310A21DE78406F05 /* SecureBackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDFFD0F1C0B95065AC0A3EBD /* SecureBackupTests.swift */; };
 		60D5225A5DFC13C151407EDA /* JournalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17C3AAE07DDCB6EB348EF9A /* JournalView.swift */; };
 		6330E81BD704D4F1D210BE1F /* MemoryDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6FE6B493E5808E2E471FF3B /* MemoryDraft.swift */; };
 		64C87C776E62C0ECD05FF502 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F52A00C2C256824C7115AC8D /* SettingsView.swift */; };
@@ -143,6 +144,7 @@
 		E4AD41C2BF7D0781FC1FF1B9 /* MeetingBriefSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingBriefSection.swift; sourceTree = "<group>"; };
 		E785BCDA8B57B9D203E51163 /* MemoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoStore.swift; sourceTree = "<group>"; };
 		E8C27D87B05174DB4F800F76 /* RecordSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordSearch.swift; sourceTree = "<group>"; };
+		EDFFD0F1C0B95065AC0A3EBD /* SecureBackupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureBackupTests.swift; sourceTree = "<group>"; };
 		F52A00C2C256824C7115AC8D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		F6DB91886440C3B6E5EDF11E /* AnniversaryDigest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnniversaryDigest.swift; sourceTree = "<group>"; };
 		F740A1E30FF7DEF59E59B930 /* TimelineYear.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineYear.swift; sourceTree = "<group>"; };
@@ -203,6 +205,7 @@
 				00FAF759C1AD840D3C1F5C0D /* MemoSuggestionTests.swift */,
 				CB36DB4F4372ACB1ACD761A9 /* ProfileTests.swift */,
 				0A2981F33043D0467E0C618F /* RecordSearchTests.swift */,
+				EDFFD0F1C0B95065AC0A3EBD /* SecureBackupTests.swift */,
 				67B3CDC18231701F9D4FC0E7 /* StorageTests.swift */,
 				52A0EBED34C4716F35831836 /* TimelineYearTests.swift */,
 			);
@@ -456,6 +459,7 @@
 				17025B4DF55C199F5F19311A /* MemoryDraftTests.swift in Sources */,
 				F26F30E202A467E13BB3D6E7 /* ProfileTests.swift in Sources */,
 				F321A691FE9E563A75515F64 /* RecordSearchTests.swift in Sources */,
+				5F141E07310A21DE78406F05 /* SecureBackupTests.swift in Sources */,
 				6D2B299A733D3B6F6E31BB08 /* StorageTests.swift in Sources */,
 				D623C5BC36E87ABEFEDE51A4 /* TimelineYearTests.swift in Sources */,
 			);

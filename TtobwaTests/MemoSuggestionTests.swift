@@ -180,3 +180,20 @@ extension MemoSuggestionTests {
         XCTAssertFalse(review.hasContradiction)
     }
 }
+
+extension MemoSuggestionTests {
+    func testReversedWordOrderKeepsAdjacentClausesSeparate() {
+        let text = "취미는 수영과 조깅이고 좋아하는 건 딸기. 좋아하는 음식은 마라탕, 소고기는 싫어해."
+        XCTAssertEqual(Set(MemoParser.suggestions(in: text)), [
+            .init(field: .hobbies, value: "수영"), .init(field: .hobbies, value: "조깅"),
+            .init(field: .likes, value: "딸기"), .init(field: .likes, value: "마라탕"),
+            .init(field: .dislikes, value: "소고기")
+        ])
+    }
+
+    func testQuestionsDoubleNegationAndUnknownAnswersAreNotFacts() {
+        XCTAssertTrue(MemoParser.suggestions(in: "딸기를 좋아할까? 오이는 안 좋아하진 않아. 취미는 아직 모르겠다.").isEmpty)
+        XCTAssertEqual(MemoParser.suggestions(in: "수영을 취미로 배워요"), [.init(field: .hobbies, value: "수영")])
+        XCTAssertEqual(MemoParser.suggestions(in: "아보카도 좋아해"), [.init(field: .likes, value: "아보카도")])
+    }
+}

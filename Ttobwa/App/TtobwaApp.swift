@@ -26,12 +26,11 @@ struct TtobwaApp: App {
 }
 
 struct RootView: View {
-    @Query private var people: [Person]
-
     var body: some View {
-        NavigationStack {
-            List(people) { person in Text(person.name) }
-                .navigationTitle("또봐")
+        TabView {
+            PeopleView().tabItem { Label("사람", systemImage: "person.2.fill") }
+            JournalView().tabItem { Label("기록", systemImage: "book.closed") }
+            SearchView().tabItem { Label("검색", systemImage: "magnifyingglass") }
         }
     }
 }

@@ -8,10 +8,12 @@ struct JournalView: View {
     @State private var personEditor = false
     @State private var query = ""
     @State private var today = Date.now
+    @State private var showingCalendar = false
+    @State private var selection = Date.now
+    @State private var memoryDay: Date?
 
     var body: some View {
         NavigationStack {
-            let entries = JournalEntry.feed(people, filter: filter, query: query)
             List {
                 Picker("기록 종류", selection: $filter) {
                     ForEach(RecordFilter.allCases, id: \.self) { Text($0.rawValue).tag($0) }
@@ -20,30 +22,11 @@ struct JournalView: View {
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
 
-                if query.trimmed.isEmpty && filter == .all {
-                    AnniversarySections(people: people, today: today)
-                }
-                if entries.isEmpty {
-                    if !query.trimmed.isEmpty {
-                        ContentUnavailableView.search(text: query)
-                            .listRowBackground(Color.clear)
-                    } else {
-                        ContentUnavailableView {
-                            Label("아직 기록이 없어요", systemImage: "book.closed")
-                        } description: {
-                            Text("기억하고 싶은 이야기는 메모로, 함께한 날은 추억으로 남겨 보세요.")
-                        } actions: {
-                            Button(people.isEmpty ? "사람 추가" : "기록 추가") { startWriting() }
-                                .buttonStyle(.borderedProminent)
-                        }
-                        .listRowBackground(Color.clear)
-                    }
+                if showingCalendar {
+                    JournalCalendar(people: people, filter: filter, query: query, today: today,
+                                    selection: $selection, add: startWriting)
                 } else {
-                    Section("날짜별 기록") {
-                        ForEach(entries) { entry in
-                            JournalLink(entry: entry)
-                        }
-                    }
+                    feed
                 }
             }
             .navigationTitle("기록")
@@ -52,18 +35,64 @@ struct JournalView: View {
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in today = .now }
             .searchable(text: $query, prompt: "사람, 장소, 기록 내용 검색")
             .toolbar {
+                if showingCalendar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("오늘") { selection = today }
+                            .accessibilityIdentifier("calendar.today")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("기록 추가", systemImage: "square.and.pencil") { startWriting() }
+                    Button(showingCalendar ? "목록 보기" : "달력 보기",
+                           systemImage: showingCalendar ? "list.bullet" : "calendar") {
+                        showingCalendar.toggle()
+                    }
+                    .accessibilityIdentifier("journal.calendar")
+                }
+                if !showingCalendar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("기록 추가", systemImage: "square.and.pencil") { startWriting() }
+                    }
                 }
             }
             .sheet(isPresented: $composing) {
-                NewRecordView(people: people, kind: filter == .memories ? .memories : .memos)
+                NewRecordView(people: people, kind: memoryDay != nil || filter == .memories ? .memories : .memos,
+                              memoryDay: memoryDay)
             }
             .sheet(isPresented: $personEditor) { PersonEditor(person: nil) }
         }
     }
 
-    private func startWriting() {
+    @ViewBuilder private var feed: some View {
+        let entries = JournalEntry.feed(people, filter: filter, query: query)
+        if query.trimmed.isEmpty && filter == .all {
+            AnniversarySections(people: people, today: today)
+        }
+        if entries.isEmpty {
+            if !query.trimmed.isEmpty {
+                ContentUnavailableView.search(text: query)
+                    .listRowBackground(Color.clear)
+            } else {
+                ContentUnavailableView {
+                    Label("아직 기록이 없어요", systemImage: "book.closed")
+                } description: {
+                    Text("기억하고 싶은 이야기는 메모로, 함께한 날은 추억으로 남겨 보세요.")
+                } actions: {
+                    Button(people.isEmpty ? "사람 추가" : "기록 추가") { startWriting() }
+                        .buttonStyle(.borderedProminent)
+                }
+                .listRowBackground(Color.clear)
+            }
+        } else {
+            Section("날짜별 기록") {
+                ForEach(entries) { entry in
+                    JournalLink(entry: entry)
+                }
+            }
+        }
+    }
+
+    private func startWriting(on day: Date? = nil) {
+        memoryDay = day
         if people.isEmpty { personEditor = true } else { composing = true }
     }
 }
@@ -116,6 +145,7 @@ struct JournalLink: View {
 private struct NewRecordView: View {
     let people: [Person]
     @State var kind: RecordFilter
+    let memoryDay: Date?
     @State private var query = ""
     @State private var selection: Person?
     @Environment(\.dismiss) private var dismiss
@@ -123,19 +153,27 @@ private struct NewRecordView: View {
     var body: some View {
         if let selection {
             if kind == .memories {
-                MemoryEditor(person: selection, event: nil)
+                MemoryEditor(person: selection, event: nil, initialDate: memoryDay ?? .now)
             } else {
                 MemoEditor(person: selection)
             }
         } else {
             NavigationStack {
                 List {
-                    Picker("기록 종류", selection: $kind) {
-                        Text("메모").tag(RecordFilter.memos)
-                        Text("추억").tag(RecordFilter.memories)
+                    if let memoryDay {
+                        Label {
+                            Text(memoryDay, format: .dateTime.year().month().day().weekday())
+                        } icon: {
+                            Image(systemName: "calendar").foregroundStyle(Color.forest)
+                        }
+                    } else {
+                        Picker("기록 종류", selection: $kind) {
+                            Text("메모").tag(RecordFilter.memos)
+                            Text("추억").tag(RecordFilter.memories)
+                        }
+                        .pickerStyle(.segmented)
+                        .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
                     }
-                    .pickerStyle(.segmented)
-                    .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
                     Section("누구에 대한 기록인가요?") {
                         let results = people.filter(RecordSearch(query).matches)
                         if results.isEmpty { Text("일치하는 사람이 없어요.").foregroundStyle(.secondary) }
@@ -148,7 +186,7 @@ private struct NewRecordView: View {
                     }
                 }
                 .searchable(text: $query, prompt: "사람 찾기")
-                .navigationTitle("기록 추가")
+                .navigationTitle(memoryDay == nil ? "기록 추가" : "추억 추가")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("취소") { dismiss() } }

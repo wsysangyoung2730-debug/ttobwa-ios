@@ -82,6 +82,7 @@ struct MemoryEditor: View {
                 .accessibilityIdentifier("memory.title")
             DatePicker("날짜", selection: $draft.date, displayedComponents: .date)
                 .environment(\.locale, Locale(identifier: "ko_KR"))
+                .accessibilityIdentifier("memory.date")
             TextField("장소", text: $draft.place)
         }
         Section("이야기") {

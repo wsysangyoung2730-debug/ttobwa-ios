@@ -51,6 +51,17 @@
                ReferencedContainer = "container:Ttobwa.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "14CF7AA8D40630AA7A6F99C4"
+               BuildableName = "TtobwaUITests.xctest"
+               BlueprintName = "TtobwaUITests"
+               ReferencedContainer = "container:Ttobwa.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>

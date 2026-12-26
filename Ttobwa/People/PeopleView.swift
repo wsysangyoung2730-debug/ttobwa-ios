@@ -10,6 +10,7 @@ struct PeopleView: View {
     @State private var relation: Relation?
     @State private var editor: Editor?
     @State private var saveFailed = false
+    @State private var settings = false
 
     private struct Editor: Identifiable {
         let id = UUID()
@@ -36,6 +37,9 @@ struct PeopleView: View {
                 PersonDetailView(person: person)
             }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("설정", systemImage: "gearshape") { settings = true }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Picker("정렬 기준", selection: $order) {
@@ -45,12 +49,14 @@ struct PeopleView: View {
                         Label("정렬", systemImage: "arrow.up.arrow.down")
                     }
                     .accessibilityValue(order.rawValue)
+                    .accessibilityIdentifier("people.sort")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("사람 추가", systemImage: "plus") { editor = Editor() }
                         .accessibilityIdentifier("people.add")
                 }
             }
+            .sheet(isPresented: $settings) { SettingsView() }
             .sheet(item: $editor) { route in
                 PersonEditor(person: route.person, initialRelation: relation ?? .acquaintance,
                              onCreate: { profile in
@@ -81,6 +87,18 @@ struct PeopleView: View {
         }
     }
 
+    private var emptyAddIdentifier: String {
+        #if DEBUG
+        // 앱이 실제로 메모리 저장소만 사용하는 경우에만 UI 테스트에 진입을 허용한다.
+        let stores = context.container.configurations
+        if ProcessInfo.processInfo.arguments.contains("-uitesting"),
+           people.isEmpty, !stores.isEmpty, stores.allSatisfy(\.isStoredInMemoryOnly) {
+            return "uitest.ready"
+        }
+        #endif
+        return "people.empty.add"
+    }
+
     @ViewBuilder
     private var emptyList: some View {
         if !query.trimmed.isEmpty {
@@ -95,7 +113,9 @@ struct PeopleView: View {
                 Text(people.isEmpty ? "이름과 만난 장소를 남겨 두세요.\n취향과 추억은 천천히 채워 가면 돼요."
                      : "사람을 추가하거나 다른 관계를 선택해 보세요.")
             } actions: {
-                Button("사람 추가") { editor = Editor() }.buttonStyle(.borderedProminent)
+                Button("사람 추가") { editor = Editor() }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier(emptyAddIdentifier)
             }
             .listRowBackground(Color.clear)
         }

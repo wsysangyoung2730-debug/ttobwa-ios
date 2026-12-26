@@ -13,9 +13,9 @@ struct MemoSections: View {
     @State private var query = ""
 
     private var records: [Memo] {
-        let words = query.split(whereSeparator: \.isWhitespace)
+        let search = RecordSearch(query)
         return person.memos.filter { memo in
-            words.allSatisfy { memo.text.localizedStandardContains(String($0)) }
+            search.containsAllWords(in: memo.text)
         }.sorted { lhs, rhs in
             if lhs.isPinned != rhs.isPinned { return lhs.isPinned }
             return lhs.createdAt > rhs.createdAt

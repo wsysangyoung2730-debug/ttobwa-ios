@@ -7,6 +7,7 @@ struct JournalView: View {
     @State private var composing = false
     @State private var personEditor = false
     @State private var query = ""
+    @State private var today = Date.now
 
     var body: some View {
         NavigationStack {
@@ -19,6 +20,9 @@ struct JournalView: View {
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
 
+                if query.trimmed.isEmpty && filter == .all {
+                    AnniversarySections(people: people, today: today)
+                }
                 if entries.isEmpty {
                     if !query.trimmed.isEmpty {
                         ContentUnavailableView.search(text: query)
@@ -43,6 +47,9 @@ struct JournalView: View {
                 }
             }
             .navigationTitle("기록")
+            .onAppear { today = .now }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in today = .now }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in today = .now }
             .searchable(text: $query, prompt: "사람, 장소, 기록 내용 검색")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

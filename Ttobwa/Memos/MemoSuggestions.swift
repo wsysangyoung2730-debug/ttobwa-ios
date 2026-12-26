@@ -1,7 +1,9 @@
 import Foundation
 
 /// 로컬에서 추출한 후보는 저장할 때 직접 선택한 항목만 반영한다.
-struct MemoSuggestion: Hashable {
+struct MemoSuggestion: Hashable, Identifiable {
+    var id: Self { self }
+
     enum Field: String {
         case mbti = "MBTI"
         case likes = "좋아해요"
@@ -58,6 +60,44 @@ struct MemoSuggestion: Hashable {
 
     fileprivate static func normalized(_ text: String) -> String {
         text.filter { !$0.isWhitespace }.lowercased()
+    }
+}
+
+/// 선택과 수정은 원래 후보에 연결한다. 원문을 고쳐 후보가 사라지면 수정본도 함께 버린다.
+struct MemoReview {
+    private(set) var suggestions: [MemoSuggestion] = []
+    private(set) var selected: Set<MemoSuggestion> = []
+    private var corrections: [MemoSuggestion: MemoSuggestion] = [:]
+
+    mutating func update(_ suggestions: [MemoSuggestion]) {
+        self.suggestions = suggestions
+        let current = Set(suggestions)
+        selected.formIntersection(current)
+        corrections = corrections.filter { current.contains($0.key) }
+    }
+
+    func value(for source: MemoSuggestion) -> MemoSuggestion {
+        corrections[source] ?? source
+    }
+
+    mutating func setSelected(_ active: Bool, for source: MemoSuggestion) {
+        if active { selected.insert(source) } else { selected.remove(source) }
+    }
+
+    mutating func select(_ replacement: MemoSuggestion, for source: MemoSuggestion) {
+        guard source.field == replacement.field, suggestions.contains(source) else { return }
+        corrections[source] = replacement == source ? nil : replacement
+        selected.insert(source)
+    }
+
+    var choices: [MemoSuggestion] {
+        suggestions.filter(selected.contains).map(value(for:))
+    }
+
+    var hasContradiction: Bool {
+        let items = choices
+        let likes = Set(items.filter { $0.field == .likes }.map(\.key))
+        return items.contains { $0.field == .dislikes && likes.contains($0.key) }
     }
 }
 

@@ -138,3 +138,45 @@ extension MemoSuggestionTests {
         XCTAssertFalse(MemoParser.suggestions(in: "사과 주스를 좋아해").contains(.init(field: .likes, value: "사")))
     }
 }
+
+extension MemoSuggestionTests {
+    func testCorrectionsStayOptInAndExpireAlongsideSource() throws {
+        var review = MemoReview()
+        let draft = "라떼를 좋아해. 인스타: @summer"
+        let source = try XCTUnwrap(MemoParser.suggestions(in: draft).first)
+        let corrected = try XCTUnwrap(source.field.validated("아이스 라떼"))
+        review.update([source])
+        XCTAssertTrue(review.choices.isEmpty)
+        review.select(corrected, for: source)
+        XCTAssertEqual(review.choices, [corrected])
+        XCTAssertEqual(source.value, "라떼")
+        review.setSelected(false, for: source)
+        XCTAssertTrue(review.choices.isEmpty)
+        review.setSelected(true, for: source)
+        review.update(MemoParser.suggestions(in: "라떼를 좋아해.\n직업: 교사"))
+        XCTAssertEqual(review.choices, [corrected])
+        review.update(MemoParser.suggestions(in: "등산이 취미래"))
+        review.update([source])
+        XCTAssertTrue(review.choices.isEmpty)
+        XCTAssertEqual(review.value(for: source), source)
+    }
+
+    func testCorrectionsValidateFormatsAndDetectNewContradictions() throws {
+        typealias Field = MemoSuggestion.Field
+        XCTAssertNil(Field.phone.validated("010-0000-0000#"))
+        XCTAssertNil(Field.likes.validated("바나나, 포도"))
+        XCTAssertNil(Field.instagram.validated("https://example.com/mira"))
+        XCTAssertNil(Field.mbti.validated("ENFN"))
+        XCTAssertEqual(Field.mbti.validated("istj")?.value, "ISTJ")
+        XCTAssertEqual(Field.instagram.validated("@winter")?.value, "winter")
+        let like = try XCTUnwrap(Field.likes.validated("녹차 라떼"))
+        let dislike = try XCTUnwrap(Field.dislikes.validated("커피"))
+        var review = MemoReview()
+        review.update([like, dislike])
+        review.setSelected(true, for: like)
+        review.select(try XCTUnwrap(Field.dislikes.validated("녹차라떼")), for: dislike)
+        XCTAssertTrue(review.hasContradiction)
+        review.setSelected(false, for: like)
+        XCTAssertFalse(review.hasContradiction)
+    }
+}

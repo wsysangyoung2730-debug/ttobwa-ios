@@ -126,22 +126,24 @@ struct BackupArchive: Codable, Sendable {
         var error: NSError?
         var result: Result<Self, Error>?
         NSFileCoordinator().coordinate(readingItemAt: url, options: .withoutChanges, error: &error) { file in
-            result = Result {
-                let metadata = try file.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
-                guard metadata.isRegularFile == true else { throw BackupFailure.unreadable }
-                if let size = metadata.fileSize, size > maxBytes { throw BackupFailure.tooLarge }
-                let handle = try FileHandle(forReadingFrom: file)
-                defer { try? handle.close() }
-                // Bound reads even if the provider omits or changes the reported file size.
-                var data = Data()
-                while let chunk = try handle.read(upToCount: 1_048_576), !chunk.isEmpty {
-                    guard data.count + chunk.count <= maxBytes else { throw BackupFailure.tooLarge }
-                    data.append(chunk)
-                }
-                return try decode(data)
-            }
+            result = Result { try readContents(of: file) }
         }
         guard let result, error == nil else { throw BackupFailure.unreadable }
         return try result.get()
+    }
+
+    static func readContents(of file: URL) throws -> Self {
+        let metadata = try file.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
+        guard metadata.isRegularFile == true else { throw BackupFailure.unreadable }
+        if let size = metadata.fileSize, size > maxBytes { throw BackupFailure.tooLarge }
+        let handle = try FileHandle(forReadingFrom: file)
+        defer { try? handle.close() }
+        // Bound reads even if the provider omits or changes the reported file size.
+        var data = Data()
+        while let chunk = try handle.read(upToCount: 1_048_576), !chunk.isEmpty {
+            guard data.count + chunk.count <= maxBytes else { throw BackupFailure.tooLarge }
+            data.append(chunk)
+        }
+        return try decode(data)
     }
 }

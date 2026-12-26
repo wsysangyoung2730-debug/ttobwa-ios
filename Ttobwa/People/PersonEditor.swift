@@ -220,7 +220,7 @@ struct PersonEditor: View {
                   primaryButton: .destructive(Text("버리기")) { dismiss() }, secondaryButton: .cancel(Text("계속 작성")))
         case .delete:
             Alert(title: Text("\(person?.name ?? "") 님을 삭제할까요?"),
-                  message: Text("이 사람의 메모와 추억, 사진도 함께 삭제돼요. 되돌릴 수 없어요."),
+                  message: Text("이 사람의 메모, 추억, 사진, 챙길 일과 알림도 함께 삭제돼요. 되돌릴 수 없어요."),
                   primaryButton: .destructive(Text("삭제"), action: delete), secondaryButton: .cancel(Text("취소")))
         case .duplicate:
             Alert(title: Text("같은 이름이나 전화번호가 있어요"),

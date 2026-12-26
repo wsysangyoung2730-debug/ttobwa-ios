@@ -24,7 +24,9 @@ struct PersonDetailView: View {
             if person.modelContext != nil {
                 header
                 switch tab {
-                case .profile: ProfileSections(person: person)
+                case .profile:
+                    ProfileSections(person: person)
+                    ProfileFollowUps(person: person)
                 case .memos: MemoSections(person: person)
                 case .timeline: TimelineSections(person: person)
                 }

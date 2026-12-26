@@ -15,7 +15,7 @@ struct MemoryDraft: Equatable {
     var details: String
     var photo: Data?
 
-    init(person: Person, source: Source) {
+    init(person: Person, source: Source, initialDate: Date = .now) {
         self.source = source
         switch source {
         case .firstMeeting:
@@ -25,7 +25,7 @@ struct MemoryDraft: Equatable {
             details = person.metContext
         case let .memory(event):
             title = event?.title ?? ""
-            date = Self.noon(event?.date ?? .now)
+            date = Self.noon(event?.date ?? initialDate)
             place = event?.place ?? ""
             details = event?.details ?? ""
             photo = event?.photo

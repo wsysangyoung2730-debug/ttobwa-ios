@@ -28,6 +28,18 @@ struct ProfileSections: View {
             }
         }
         brief
+        if !person.circles.isEmpty {
+            Section("함께하는 모임") {
+                ForEach(person.circles, id: \.self) { name in
+                    NavigationLink {
+                        CircleMembersView(name: name)
+                    } label: {
+                        Label(name, systemImage: "person.3").foregroundStyle(.primary)
+                    }
+                    .accessibilityHint("같은 모임의 사람을 봅니다.")
+                }
+            }
+        }
         if hasInfo {
             Section("기본 정보") {
                 ProfileItem(title: "소속", value: person.organization, icon: "building.2")
@@ -57,7 +69,7 @@ struct ProfileSections: View {
                 Text("이 기기에서 사용할 수 있는 앱과 연락처 정보를 확인해 주세요.")
             }
         }
-        if !hasInfo && !hasMeeting && brief.isEmpty && person.phone.isEmpty && person.instagram.isEmpty {
+        if !hasInfo && !hasMeeting && person.circles.isEmpty && brief.isEmpty && person.phone.isEmpty && person.instagram.isEmpty {
             Section {
                 ContentUnavailableView("아직 프로필이 비어 있어요", systemImage: "person.text.rectangle",
                     description: Text("편집을 눌러 첫 만남이나 취향을 남겨 보세요."))

@@ -42,7 +42,7 @@ struct SearchView: View {
             }
             .navigationTitle("검색")
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
-                        prompt: "장소, 취향, 메모, 추억 검색")
+                        prompt: "장소, 모임, 취향, 메모, 추억 검색")
             .onChange(of: query) {
                 showAllPeople = false
                 showAllRecords = false
@@ -81,7 +81,7 @@ struct SearchView: View {
     private var suggestedTopics: [String] {
         var topics: [String] = []
         for person in people {
-            for value in [person.metPlace, person.hobbies, person.likes, person.organization] {
+            for value in [person.metPlace, person.hobbies, person.likes, person.organization] + person.circles {
                 if let first = value.split(whereSeparator: { ",·\n".contains($0) }).first {
                     let tag = String(first).trimmed
                     if !tag.isEmpty && tag.count <= 20 && !topics.contains(tag) { topics.append(tag) }

@@ -4,6 +4,7 @@ import SwiftUI
 struct PersonEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @State private var loadingPhoto = false
     @State private var draft: ProfileDraft
     @State private var showDetails: Bool
     @State private var showPreferences: Bool
@@ -71,7 +72,7 @@ struct PersonEditor: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("저장") { confirmSave() }
-                        .disabled(!draft.canSave)
+                        .disabled(!draft.canSave || loadingPhoto)
                         .accessibilityIdentifier("person.save")
                 }
             }
@@ -136,7 +137,7 @@ struct PersonEditor: View {
             TextField("소속", text: $draft.organization).textContentType(.organizationName)
             TextField("직업", text: $draft.occupation).textContentType(.jobTitle)
             Toggle(isOn: $draft.isFavorite) { Label("즐겨찾기", systemImage: "star") }
-            PhotoField(data: $draft.photo, isPortrait: true)
+            PhotoField(data: $draft.photo, isPortrait: true, loading: $loadingPhoto)
         } footer: {
             if person == nil { Text("이름만 입력해도 저장할 수 있어요.") }
         }

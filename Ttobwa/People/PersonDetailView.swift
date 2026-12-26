@@ -31,6 +31,8 @@ struct PersonDetailView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .contentMargins(.top, 6, for: .scrollContent)
+        .listSectionSpacing(20)
         .scrollDismissesKeyboard(.interactively)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
@@ -61,12 +63,13 @@ struct PersonDetailView: View {
 
     private var header: some View {
         VStack(spacing: 8) {
-            PersonAvatar(person: person, size: 96)
+            PersonAvatar(person: person, size: 88)
             Text(person.name).font(.title.bold())
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
             Text([person.relation.rawValue, person.occupation].filter { !$0.isEmpty }.joined(separator: " · "))
                 .font(.subheadline).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
             let picker = Picker("사람 상세", selection: $tab) {
                 ForEach(DetailTab.allCases, id: \.self) { Text($0.rawValue).tag($0) }
             }

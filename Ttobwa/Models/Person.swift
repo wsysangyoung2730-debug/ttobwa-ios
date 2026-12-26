@@ -47,6 +47,17 @@ final class Person {
         set { relationValue = newValue.rawValue }
     }
 
+    var monogram: String {
+        let compact = name.filter { !$0.isWhitespace }
+        guard let first = compact.first else { return "?" }
+        if compact.count >= 3, compact.allSatisfy({ character in
+            character.unicodeScalars.allSatisfy { (0xAC00...0xD7A3).contains($0.value) }
+        }) {
+            return String(compact.dropFirst().prefix(1))
+        }
+        return String(first).uppercased()
+    }
+
     var subtitle: String {
         [organization, metPlace, occupation, metContext].first { !$0.isEmpty } ?? relation.rawValue
     }

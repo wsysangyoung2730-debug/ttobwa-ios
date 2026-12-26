@@ -97,3 +97,44 @@ extension MemoSuggestionTests {
         XCTAssertEqual(changes.profile.values[.occupation], "작가")
     }
 }
+
+extension MemoSuggestionTests {
+    func testEnumeratedPreferencesInSentences() {
+        let text = "딸기랑 수박을 좋아하고 매운 음식을 싫어해. 농구와 실내 수영을 시작했대."
+        XCTAssertEqual(Set(MemoParser.suggestions(in: text)), [
+            .init(field: .likes, value: "딸기"), .init(field: .likes, value: "수박"),
+            .init(field: .dislikes, value: "매운 음식"),
+            .init(field: .hobbies, value: "농구"), .init(field: .hobbies, value: "실내 수영")
+        ])
+        let more = "민지는 참외, 사과와 귤을 좋아해. 치즈케이크하고 빵이랑 우유를 안 좋아함."
+        XCTAssertEqual(Set(MemoParser.suggestions(in: more)), [
+            .init(field: .likes, value: "참외"), .init(field: .likes, value: "사과"),
+            .init(field: .likes, value: "귤"), .init(field: .dislikes, value: "치즈케이크"),
+            .init(field: .dislikes, value: "빵"), .init(field: .dislikes, value: "우유")
+        ])
+    }
+
+    func testHeadingAndConjugatedNegatives() {
+        let text = "취미는 독서와 수영이다. 좋아하는 음식은 아이스 라떼랑 쿠키. 오이와 당근을 좋아하진 않아."
+        XCTAssertEqual(Set(MemoParser.suggestions(in: text)), [
+            .init(field: .hobbies, value: "독서"), .init(field: .hobbies, value: "수영"),
+            .init(field: .likes, value: "아이스 라떼"), .init(field: .likes, value: "쿠키"),
+            .init(field: .dislikes, value: "오이"), .init(field: .dislikes, value: "당근")
+        ])
+        XCTAssertTrue(MemoParser.suggestions(in: "감자를 싫어하지는 않아. 딸기를 싫어하진 않는다.").isEmpty)
+    }
+
+    func testListsPreserveClausesAndResolveContradictions() {
+        let text = "ENFP, 딸기를 좋아하고 커피를 싫어해. 커피랑 단 음식을 좋아한다."
+        XCTAssertEqual(Set(MemoParser.suggestions(in: text)), [
+            .init(field: .mbti, value: "ENFP"),
+            .init(field: .likes, value: "딸기"), .init(field: .likes, value: "단 음식")
+        ])
+        let favorites = "좋아하는 것은 오이랑 토마토, 싫어하는 음식은 가지"
+        XCTAssertEqual(Set(MemoParser.suggestions(in: favorites)), [
+            .init(field: .likes, value: "오이"), .init(field: .likes, value: "토마토"),
+            .init(field: .dislikes, value: "가지")
+        ])
+        XCTAssertFalse(MemoParser.suggestions(in: "사과 주스를 좋아해").contains(.init(field: .likes, value: "사")))
+    }
+}

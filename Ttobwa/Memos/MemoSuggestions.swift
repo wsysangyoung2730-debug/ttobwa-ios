@@ -111,23 +111,96 @@ enum MemoParser {
     // 조사 앞의 한 단어와 흔히 쓰는 수식어만 인식한다. 문장 전체를 프로필에 넣지 않는다.
     private static let noun = #"(?<![\p{L}\d])((?:(?:아이스|따뜻한|차가운|뜨거운|매운|달콤한|달달한|짠|신|단|바닐라|민트|실내|야외|반려|인디|클래식|흰|검은|디카페인)\s+){0,3}[\p{L}\d+&-]{1,28}?)"#
     private static let object = #"(?:을|를|은|는|만|도)?\s*"#
-    private static let answer = #"([\p{L}\d+-]{1,28}?)(?:이다|다|예요|이에요|라고|이래|입니다|을|를)?(?=\s|[.,!?]|$)"#
+    private static let negation = #"(?:하지(?:는|도)?|하진|하질)\s*않"#
+    private static let join = #"(\h*[,，·]\h*(?:그리고\h+)?|(?:이랑|랑|하고|와|과)\h+|\h+및\h+)"#
+    private static let previous = try? NSRegularExpression(pattern: noun + join + "$")
+    private static let next = try? NSRegularExpression(pattern: noun + join)
+    private static let answer = try? NSRegularExpression(
+        pattern: noun + #"(?:이다|다|예요|이에요|라고|이래|입니다|을|를)?(?=\s|[.,!?]|$)"#
+    )
+    private static let headings: [(Field, NSRegularExpression)] = [
+        (.hobbies, #"취미(?:는|가|로)\s*(?!\s*시작)"#),
+        (.likes, #"좋아하는\s*(?:것|음식|거|메뉴)(?:은|는|가)\s*"#),
+        (.dislikes, #"싫어하는\s*(?:것|음식|거|메뉴)(?:은|는|가)\s*"#)
+    ].compactMap { field, pattern in
+        (try? NSRegularExpression(pattern: pattern)).map { (field, $0) }
+    }
+
     private static let rules: [(Field, NSRegularExpression)] = [
         (.mbti, #"(?i)(?<![a-z0-9])([ie][ns][tf][jp])(?![a-z0-9]|(?:-[at])?[이가]?\s*아니)"#),
-        (.dislikes, noun + object + #"(?:(?:별로|전혀|정말|너무|잘|많이)\s*)?(?:안\s*좋아|좋아하지\s*않|싫어(?!하지\s*않))"#),
-        (.likes, noun + object + #"(?:(?:진짜|정말|가장|너무|제일|엄청|특히|많이)\s*)?좋아(?!하지\s*않|하는\s*(?:것|음식|거|사람))"#),
+        (.dislikes, noun + object + #"(?:(?:별로|전혀|정말|너무|잘|많이)\s*)?(?:안\s*좋아|좋아"# +
+            negation + "|싫어(?!" + negation + "))"),
+        (.likes, noun + object + #"(?:(?:진짜|정말|가장|너무|제일|엄청|특히|많이)\s*)?좋아(?!"# +
+            negation + #"|하는\s*(?:것|음식|거|사람))"#),
         (.likes, #"(?:무조건|항상|늘|주로)\s+"# + noun + object + #"(?:먹|마시|마셔|시켜|주문)"#),
         (.hobbies, noun + #"(?:을|를)\s*(?:취미로\s*)?(?:새로\s*)?(?:시작|배우|배워|즐기|즐겨)"#),
-        (.hobbies, noun + #"(?:이|가)\s*취미"#),
-        (.hobbies, #"취미(?:는|가|로)\s*(?!시작)"# + answer),
-        (.likes, #"좋아하는\s*(?:것|음식|거|메뉴)(?:은|는|가)\s*"# + answer),
-        (.dislikes, #"싫어하는\s*(?:것|음식|거|메뉴)(?:은|는|가)\s*"# + answer)
+        (.hobbies, noun + #"(?:이|가)\s*취미"#)
     ].compactMap { field, pattern in
         guard let regex = try? NSRegularExpression(pattern: pattern) else {
             assertionFailure("잘못된 메모 분류 규칙")
             return nil
         }
         return (field, regex)
+    }
+
+    // 조사로 연결된 명사만 따라가고 앞 문장의 서술어나 MBTI에서 멈춘다.
+    private static func joinedItem(_ match: NSTextCheckingResult, in text: String) -> String? {
+        guard let span = Range(match.range(at: 1), in: text),
+              let separator = Range(match.range(at: 2), in: text) else { return nil }
+        let item = String(text[span])
+        guard Field.mbti.validated(item) == nil,
+              !["좋아", "싫어", "하고", "시작", "즐겨", "배우", "요즘", "그리고"].contains(item),
+              !["하고", "하고요", "어요", "는데", "한다", "했다", "좋아해", "싫어해"].contains(where: item.hasSuffix)
+        else { return nil }
+        // '사과 주스'의 '과'처럼 단어 끝을 조사로 읽지 않도록 앞 글자의 받침을 확인한다.
+        if let scalar = item.unicodeScalars.last?.value, (0xAC00...0xD7A3).contains(scalar) {
+            let particle = String(text[separator]).trimmed
+            let hasFinal = (scalar - 0xAC00) % 28 != 0
+            if particle == "이랑" && !hasFinal { return item + "이" }
+            if particle == "과" && !hasFinal { return nil }
+            if ["와", "랑"].contains(particle) && hasFinal { return nil }
+        }
+        return item
+    }
+
+    // '딸기랑 수박을 좋아해'는 서술어와 가까운 수박에서 출발한다.
+    private static func preceding(_ prefix: Substring) -> [String] {
+        var remaining = prefix
+        var items: [String] = []
+        for _ in 0..<12 {
+            let sample = String(remaining.suffix(80))
+            guard let match = previous?.firstMatch(in: sample, range: NSRange(sample.startIndex..., in: sample)),
+                  let item = joinedItem(match, in: sample), let span = Range(match.range, in: sample)
+            else { break }
+            items.append(item)
+            remaining = remaining.dropLast(sample[span].count)
+        }
+        return items.reversed()
+    }
+
+    // '취미는 독서와 수영'은 항목 이름 다음부터 순서대로 읽는다.
+    private static func following(_ suffix: Substring) -> [String] {
+        var remaining = suffix
+        var items: [String] = []
+        for _ in 0..<12 {
+            let sample = String(remaining.prefix(80))
+            let range = NSRange(sample.startIndex..., in: sample)
+            if let match = next?.firstMatch(in: sample, options: .anchored, range: range),
+               let item = joinedItem(match, in: sample), let span = Range(match.range, in: sample) {
+                items.append(item)
+                remaining = remaining.dropFirst(sample[span].count)
+            } else {
+                if let match = answer?.firstMatch(in: sample, options: .anchored, range: range),
+                   let span = Range(match.range(at: 1), in: sample) {
+                    let last = String(sample[span])
+                    if !["싫어하는", "좋아하는", "취미는", "취미가", "MBTI는", "소속은"].contains(last) {
+                        items.append(last)
+                    }
+                }
+                break
+            }
+        }
+        return items
     }
 
     private static let labels: [String: Field] = [
@@ -177,7 +250,16 @@ enum MemoParser {
                 for (field, regex) in rules {
                     for match in regex.matches(in: sentence, range: range) {
                         guard let span = Range(match.range(at: 1), in: sentence) else { continue }
+                        if field.allowsMultiple {
+                            for item in preceding(sentence[..<span.lowerBound]) { add(item, to: field) }
+                        }
                         add(String(sentence[span]), to: field)
+                    }
+                }
+                for (field, regex) in headings {
+                    for match in regex.matches(in: sentence, range: range) {
+                        guard let span = Range(match.range, in: sentence) else { continue }
+                        for item in following(sentence[span.upperBound...]) { add(item, to: field) }
                     }
                 }
             }

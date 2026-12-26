@@ -3,6 +3,7 @@ import SwiftUI
 enum DetailTab: String, CaseIterable {
     case profile = "프로필"
     case memos = "메모"
+    case timeline = "타임라인"
 }
 
 struct PersonDetailView: View {
@@ -25,6 +26,7 @@ struct PersonDetailView: View {
                 switch tab {
                 case .profile: ProfileSections(person: person)
                 case .memos: MemoSections(person: person)
+                case .timeline: TimelineSections(person: person)
                 }
             }
         }
@@ -49,7 +51,11 @@ struct PersonDetailView: View {
             PersonEditor(person: person, onDelete: { dismiss() })
         }
         .sheet(isPresented: $adding) {
-            MemoEditor(person: person)
+            if tab == .timeline {
+                MemoryEditor(person: person, event: nil)
+            } else {
+                MemoEditor(person: person)
+            }
         }
     }
 

@@ -26,7 +26,6 @@ struct PersonDetailView: View {
                 switch tab {
                 case .profile:
                     ProfileSections(person: person)
-                    ProfileFollowUps(person: person)
                 case .memos: MemoSections(person: person)
                 case .timeline: TimelineSections(person: person)
                 }

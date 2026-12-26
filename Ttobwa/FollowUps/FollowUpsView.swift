@@ -7,6 +7,7 @@ struct FollowUpsView: View {
     @Binding var showCompleted: Bool
     @Query private var people: [Person]
     @State private var adding = false
+    @State private var profile: Person?
     @State private var registering = false
     @State private var query = ""
 
@@ -43,7 +44,7 @@ struct FollowUpsView: View {
             }
             .listSectionSpacing(16)
             .navigationTitle("챙길 일")
-            .navigationDestination(for: Person.self) { person in PersonDetailView(person: person) }
+            .navigationDestination(item: $profile) { person in PersonDetailView(person: person) }
             .searchable(text: $query, prompt: "사람, 챙길 일 검색")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -79,7 +80,9 @@ struct FollowUpsView: View {
 
     private func group(_ items: [FollowUp], title: String) -> some View {
         Section {
-            ForEach(items) { item in FollowUpRow(item: item, showPerson: true) }
+            ForEach(items) { item in
+                FollowUpRow(item: item, openProfile: { profile = $0 })
+            }
         } header: {
             Text("\(title) · \(items.count)")
         }

@@ -4,7 +4,7 @@ import SwiftUI
 struct FollowUpRow: View {
     @Environment(\.modelContext) private var context
     let item: FollowUp
-    let showPerson: Bool
+    var openProfile: ((Person) -> Void)?
     @State private var editing = false
     @State private var saveFailed = false
 
@@ -25,7 +25,7 @@ struct FollowUpRow: View {
                 .accessibilityIdentifier("followup.toggle")
                 Button { editing = true } label: {
                     VStack(alignment: .leading, spacing: 5) {
-                        if showPerson {
+                        if openProfile != nil {
                             Text(person.name)
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(Color.forest)
@@ -40,7 +40,11 @@ struct FollowUpRow: View {
                                 if item.wantsAlert {
                                     Image(systemName: "bell.fill").accessibilityLabel("알림 설정")
                                 }
-                                Text(item.dueAt, format: .dateTime.month().day().weekday().hour().minute())
+                                if Calendar.current.isDate(item.dueAt, equalTo: .now, toGranularity: .year) {
+                                    Text(item.dueAt, format: .dateTime.month().day().weekday().hour().minute())
+                                } else {
+                                    Text(item.dueAt, format: .dateTime.year().month().day().hour().minute())
+                                }
                             }
                         }
                         .font(.caption)
@@ -52,8 +56,8 @@ struct FollowUpRow: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("챙길 일을 편집합니다.")
-                if showPerson {
-                    NavigationLink(value: person) {
+                if let openProfile {
+                    Button { openProfile(person) } label: {
                         PersonAvatar(person: person, size: 38)
                             .frame(minWidth: 44, minHeight: 44)
                     }
@@ -104,7 +108,7 @@ struct ProfileFollowUps: View {
         let active = FollowUp.upcoming(person.followUps)
         Section {
             ForEach(active.prefix(expanded ? active.count : 2)) { item in
-                FollowUpRow(item: item, showPerson: false)
+                FollowUpRow(item: item)
             }
             if active.count > 2 {
                 Button(expanded ? "접기" : "남은 \(active.count - 2)개 보기") { expanded.toggle() }

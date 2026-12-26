@@ -16,6 +16,8 @@ struct ProfileSections: View {
 
     var body: some View {
         let brief = MeetingBriefSection(person: person)
+        let hasPlans = person.followUps.contains { $0.completedAt == nil }
+        if hasPlans { ProfileFollowUps(person: person) }
         if hasMeeting {
             Section("첫 만남") {
                 if let date = person.metDate {
@@ -69,7 +71,8 @@ struct ProfileSections: View {
                 Text("이 기기에서 사용할 수 있는 앱과 연락처 정보를 확인해 주세요.")
             }
         }
-        if !hasInfo && !hasMeeting && person.circles.isEmpty && brief.isEmpty && person.phone.isEmpty && person.instagram.isEmpty {
+        if !hasPlans { ProfileFollowUps(person: person) }
+        if !hasPlans && !hasInfo && !hasMeeting && person.circles.isEmpty && brief.isEmpty && person.phone.isEmpty && person.instagram.isEmpty {
             Section {
                 ContentUnavailableView("아직 프로필이 비어 있어요", systemImage: "person.text.rectangle",
                     description: Text("편집을 눌러 첫 만남이나 취향을 남겨 보세요."))

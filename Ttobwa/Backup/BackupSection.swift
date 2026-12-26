@@ -44,7 +44,7 @@ struct BackupSection: View {
         } header: {
             Text("백업과 복원")
         } footer: {
-            Text("백업은 연락처, 메모, 추억, 사진을 담은 암호화되지 않은 JSON 파일이에요. 본인만 접근할 수 있는 곳에 저장해 주세요. 파일은 최대 64MB까지 지원해요.")
+            Text("백업은 연락처, 메모, 추억, 챙길 일, 사진을 담은 암호화되지 않은 JSON 파일이에요. 본인만 접근할 수 있는 곳에 저장해 주세요. 파일은 최대 64MB까지 지원해요.")
         }
         .disabled(activity != nil)
         .alert(item: $notice, content: alert)
@@ -75,8 +75,8 @@ struct BackupSection: View {
                          secondaryButton: .cancel(Text("취소")))
         case .confirm(let plan):
             let date = plan.exportedAt.formatted(.dateTime.locale(Locale(identifier: "ko_KR")).year().month().day())
-            let details = "\(date) 백업\n사람 \(plan.people)명 · 메모 \(plan.memos)개 · 추억 \(plan.memories)개"
-            let skipped = "기존 프로필 \(plan.skipped)명과 그 기록은 건너뛰어요. 이름이 같아도 ID가 다르면 별도로 추가해요."
+            let details = "\(date) 백업\n사람 \(plan.people)명 · 메모 \(plan.memos)개 · 추억 \(plan.memories)개 · 챙길 일 \(plan.followUps)개"
+            let skipped = "기존 프로필 \(plan.skipped)명과 그 기록은 건너뛰어요. 이름이 같아도 ID가 다르면 별도로 추가해요.\n챙길 일의 알림은 복원 후 다시 켜 주세요."
             return Alert(title: Text("새 기록을 추가할까요?"),
                          message: Text(details + "\n\n" + skipped),
                          primaryButton: .default(Text("복원")) { restore(plan) },
@@ -111,7 +111,7 @@ struct BackupSection: View {
         perform("기록을 복원하고 있어요", operation: { store in
             try store.restore(plan)
         }) {
-            notice = .message("복원했어요", "사람 \(plan.people)명과 메모 \(plan.memos)개, 추억 \(plan.memories)개를 추가했어요.")
+            notice = .message("복원했어요", "사람 \(plan.people)명과 메모 \(plan.memos)개, 추억 \(plan.memories)개, 챙길 일 \(plan.followUps)개를 추가했어요.")
         }
     }
 

@@ -61,16 +61,19 @@ struct FollowUpDraft: Equatable {
 
     enum Failure: Error { case invalid, past }
 
-    func save(person: Person, editing item: FollowUp?, now: Date = .now, in context: ModelContext) throws {
+    func save(person: Person, editing item: FollowUp?, toggling: Bool = false,
+              now: Date = .now, in context: ModelContext) throws {
         guard !title.trimmed.isEmpty, person.modelContext === context,
               item == nil || (item?.person?.id == person.id && item?.modelContext === context)
         else { throw Failure.invalid }
-        if wantsAlert && dueAt <= now && item?.completedAt == nil { throw Failure.past }
+        let completed = toggling ? (item?.completedAt == nil ? now : nil) : item?.completedAt
+        if wantsAlert && dueAt <= now && completed == nil { throw Failure.past }
         let record = item ?? FollowUp(title: title, dueAt: dueAt, person: person)
         if item == nil { context.insert(record) }
         record.title = title.trimmed
         record.dueAt = dueAt
         record.wantsAlert = wantsAlert
+        record.completedAt = completed
         person.updatedAt = now
         try context.commitChanges()
     }

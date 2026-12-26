@@ -11,6 +11,9 @@ final class SecureBackupTests: XCTestCase {
         let person = Person(name: "느티나무")
         person.circles = ["산책 모임"]
         context.insert(person)
+        let task = FollowUp(title: "산책 약속", dueAt: Date.now.addingTimeInterval(3600), person: person)
+        task.wantsAlert = true
+        context.insert(task)
         context.insert(Memo(text: "보리차와 유자차", person: person))
         try context.commitChanges()
         return try store.export()
@@ -28,11 +31,13 @@ final class SecureBackupTests: XCTestCase {
         let preview = try target.preview(backup.open(password: phrase.decomposedStringWithCanonicalMapping))
         XCTAssertEqual(preview.people, 1)
         XCTAssertEqual(preview.memos, 1)
+        XCTAssertEqual(preview.followUps, 1)
         XCTAssertThrowsError(try target.export()) { XCTAssertEqual($0 as? BackupFailure, .empty) }
         try target.restore(preview)
         let restored = try XCTUnwrap(BackupArchive.decode(target.export()).people.first)
         XCTAssertEqual(restored.name, "느티나무")
         XCTAssertEqual(restored.circles, ["산책 모임"])
+        XCTAssertEqual(restored.followUps?.first?.title, "산책 약속")
         XCTAssertEqual(restored.memos.first?.text, "보리차와 유자차")
     }
 

@@ -33,6 +33,7 @@ struct BackupArchive: Codable, Sendable {
         let id: UUID
         let name, relation: String
         let isFavorite: Bool
+        let circles: [String]?
         let photo: Data?
         let organization, occupation, metPlace, metContext: String
         let metDate, birthday: Date?

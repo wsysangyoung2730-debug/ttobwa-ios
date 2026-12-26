@@ -7,7 +7,7 @@ struct RecordSearch {
 
     init(_ query: String) {
         let text = query.precomposedStringWithCanonicalMapping.trimmed
-        intent = ProfileIntent(text)
+        intent = text.contains("#") ? nil : ProfileIntent(text)
         if let number = Self.digits(in: text), number.count >= 7,
            text.hasPrefix("+") || text.hasPrefix("0") || text.contains("-") {
             words = [Word(number)]
@@ -24,10 +24,16 @@ struct RecordSearch {
         let profile = [person.organization, person.occupation, person.metPlace, person.metContext,
                        person.mbti, person.likes, person.dislikes, person.hobbies, person.traits,
                        person.instagram, person.relation.rawValue]
+        let circles = person.circles
         return words.allSatisfy { word in
+            if word.value.hasPrefix("#"), word.value.count > 1 {
+                let tag = String(word.value.dropFirst())
+                return circles.contains { $0.localizedStandardContains(tag) || $0.withoutSpaces.localizedStandardContains(tag) }
+            }
             if word.matchesName(person.name) { return true }
             if word.initials != nil { return false }
             return word.matchesPhone(person.phone) || profile.contains(where: word.matches) ||
+                circles.contains(where: word.matches) ||
                 person.memos.contains { word.matches($0.text) } ||
                 person.memories.contains { event in
                     word.matches(event.title) || word.matches(event.details) || word.matches(event.place)

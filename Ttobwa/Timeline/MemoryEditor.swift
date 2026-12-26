@@ -4,6 +4,7 @@ import SwiftUI
 struct MemoryEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @State private var loadingPhoto = false
     @State private var draft: MemoryDraft
     @State private var confirmingDiscard = false
     @State private var saveFailed = false
@@ -55,7 +56,7 @@ struct MemoryEditor: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("저장", action: save)
-                        .disabled(!draft.canSave)
+                        .disabled(!draft.canSave || loadingPhoto)
                         .accessibilityIdentifier("memory.save")
                 }
             }
@@ -91,7 +92,7 @@ struct MemoryEditor: View {
                 .accessibilityIdentifier("memory.details")
         }
         Section("사진") {
-            PhotoField(data: $draft.photo, isPortrait: false)
+            PhotoField(data: $draft.photo, isPortrait: false, loading: $loadingPhoto)
         }
     }
 

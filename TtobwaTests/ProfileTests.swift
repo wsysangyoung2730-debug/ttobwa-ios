@@ -2,6 +2,13 @@ import XCTest
 @testable import Ttobwa
 
 final class ProfileTests: XCTestCase {
+    func testAvatarUsesGivenNameOrNicknameInitial() {
+        XCTAssertEqual(Person(name: "김 민지").monogram, "민")
+        XCTAssertEqual(Person(name: "민지").monogram, "민")
+        XCTAssertEqual(Person(name: "mina").monogram, "M")
+        XCTAssertEqual(Person(name: "J").monogram, "J")
+    }
+
     func testMinimumProfileOnlyNeedsNonblankName() {
         var draft = ProfileDraft(person: nil)
         draft.name = "    \n"

@@ -51,3 +51,55 @@ final class RecordSearchTests: XCTestCase {
         XCTAssertTrue(RecordSearch("수업 도예").containsAllWords(in: note.text))
     }
 }
+
+extension RecordSearchTests {
+    func testMeetingOnlyUsesFirstMeeting() {
+        let person = Person(name: "하늘")
+        person.metPlace = "포항 공방"
+        person.metDate = .now
+        person.organization = "부산 독서 모임"
+        XCTAssertTrue(person.matches("포항에서 만난 사람"))
+        XCTAssertTrue(person.matches("포항 공방에서 처음 만난 지인"))
+        XCTAssertFalse(person.matches("부산에서 만난 사람"))
+        XCTAssertEqual(JournalEntry.feed([person], query: "포항에서 만난 사람").map(\.id), [.meeting(person.id)])
+    }
+
+    func testHobbiesAndRelationshipRestrictions() {
+        let person = Person(name: "다온")
+        person.hobbies = "수영, 클라이밍, 보안"
+        person.likes = "아이스 바닐라라떼, 가을"
+        person.relation = .closeFriend
+        XCTAssertTrue(person.matches("클라이밍 좋아하는 친구"))
+        XCTAssertTrue(person.matches("아이스 바닐라 라떼를 좋아하는 친한 친구"))
+        XCTAssertTrue(person.matches("가을 좋아하는 사람"))
+        XCTAssertTrue(person.matches("보안 좋아하는 사람"))
+        XCTAssertFalse(person.matches("클라이밍 좋아하는 지인"))
+        person.relation = .friend
+        XCTAssertFalse(person.matches("클라이밍 좋아하는 친한 친구"))
+        person.dislikes = "클라이밍"
+        XCTAssertFalse(person.matches("클라이밍 좋아하는 사람"))
+    }
+
+    func testNegativePhrasesUseStructuredPreferences() throws {
+        let container = try Storage.makeContainer(inMemory: true)
+        let context = ModelContext(container)
+        let person = Person(name: "별")
+        context.insert(person)
+        context.insert(Memo(text: "해산물을 안 좋아하는 사람. 커피도 좋아하지 않는다.", person: person))
+        try context.commitChanges()
+        XCTAssertFalse(person.matches("해산물을 좋아하는 사람"))
+        XCTAssertFalse(person.matches("해산물을 싫어하는 사람"))
+        XCTAssertFalse(person.matches("커피를 좋아하는 사람"))
+        XCTAssertTrue(JournalEntry.feed([person], query: "해산물을 좋아하는 사람").isEmpty)
+        XCTAssertFalse(RecordSearch("해산물을 좋아하는 사람").containsAllWords(in: "해산물을 안 좋아하는 사람"))
+        person.dislikes = "해산물"
+        person.likes = "홍차"
+        for query in ["해산물을 싫어하는 사람", "해산물 안 좋아하는 사람", "해산물을 좋아하지 않는 사람", "해산물을 별로 안 좋아하는 사람"] {
+            XCTAssertTrue(person.matches(query), query)
+        }
+        XCTAssertFalse(person.matches("해산물을 좋아하는 사람"))
+        XCTAssertFalse(person.matches("홍차를 안 좋아하는 사람"))
+        XCTAssertTrue(person.matches("홍차를 좋아하는 사람"))
+        XCTAssertTrue(person.matches("해산물 커피"))
+    }
+}

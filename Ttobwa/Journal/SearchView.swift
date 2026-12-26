@@ -66,12 +66,14 @@ struct SearchView: View {
                     }
                 } header: {
                     Text("기억의 단서")
-                } footer: {
-                    Text("여러 단어를 띄어 쓰면 모두 포함된 사람을 찾아요.")
                 }
             }
-            Section("최근 업데이트") {
+            Section {
                 ForEach(people.prefix(6)) { person in personLink(person) }
+            } header: {
+                Text("최근 업데이트")
+            } footer: {
+                Text("이름 초성이나 여러 단어로 찾아보세요. ‘포항에서 만난 사람’, ‘수영을 좋아하는 친구’처럼 쓰면 프로필에서 찾아요.")
             }
         }
     }

@@ -11,6 +11,7 @@
 		1910FD8D25DCA09CAFDB8B6C /* Records.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13A8A15753B6A6E9DFD7F54A /* Records.swift */; };
 		6D2B299A733D3B6F6E31BB08 /* StorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67B3CDC18231701F9D4FC0E7 /* StorageTests.swift */; };
 		8498DE8D6769F0EA7885FD7C /* Storage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C64D88F2528DA04CD4DE99E1 /* Storage.swift */; };
+		B47FFD69269A72D239A74E40 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C0A957079F735E2D0C3884A1 /* Assets.xcassets */; };
 		CE8BDEDEAE760AF4123D5831 /* TtobwaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CEDE7006C528513DAD21007 /* TtobwaApp.swift */; };
 		F1E54FA6ADAF31DDA956ED76 /* Photos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87956BA127B4AEFDA3AD8EF2 /* Photos.swift */; };
 /* End PBXBuildFile section */
@@ -33,6 +34,7 @@
 		87956BA127B4AEFDA3AD8EF2 /* Photos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Photos.swift; sourceTree = "<group>"; };
 		BCC48E7C2EFA138A9B6BE591 /* Ttobwa.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Ttobwa.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C09681BDF8368019957C5B80 /* Person.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Person.swift; sourceTree = "<group>"; };
+		C0A957079F735E2D0C3884A1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C64D88F2528DA04CD4DE99E1 /* Storage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Storage.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -40,6 +42,7 @@
 		1EC0FC3A4741225011FB7B53 /* Ttobwa */ = {
 			isa = PBXGroup;
 			children = (
+				C0A957079F735E2D0C3884A1 /* Assets.xcassets */,
 				FEC27720D9D744E5C9DFBED3 /* App */,
 				F75B205DE26F49C5F03BCEB1 /* Models */,
 				9B167BD0087B909F83A837E7 /* Shared */,
@@ -125,6 +128,7 @@
 			buildConfigurationList = E40FBBB75AEA5C2467BFCD57 /* Build configuration list for PBXNativeTarget "Ttobwa" */;
 			buildPhases = (
 				61028C8A8370B2878FDC1B6C /* Sources */,
+				583A6E9B3E1289489BFC8ED5 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -173,6 +177,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		583A6E9B3E1289489BFC8ED5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B47FFD69269A72D239A74E40 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		3A1CFBF4BE3DC129B2D8570B /* Sources */ = {

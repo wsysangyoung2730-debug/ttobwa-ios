@@ -3,6 +3,7 @@ import SwiftUI
 struct AnniversarySections: View {
     let people: [Person]
     let today: Date
+    @State private var planning: AnniversaryDigest.Birthday?
 
     @Environment(\.timeZone) private var timeZone
 
@@ -19,6 +20,17 @@ struct AnniversarySections: View {
                     highlight: birthday.daysAway == 0
                 )
             }
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                Button("생일 챙기기", systemImage: "birthday.cake") { planning = birthday }
+                    .tint(.pink)
+            }
+            .contextMenu {
+                Button("생일 챙기기", systemImage: "birthday.cake") { planning = birthday }
+            }
+            .accessibilityHint("길게 눌러 생일을 챙길 일에 추가할 수 있어요.")
+        }
+        .sheet(item: $planning) { birthday in
+            FollowUpEditor(person: birthday.person, suggestion: "생일 축하하기", initialDay: birthday.date)
         }
         AnniversarySection(title: "지난 오늘", symbol: "clock.arrow.circlepath", items: digest.recollections) { memory in
             NavigationLink {

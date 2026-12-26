@@ -2,6 +2,7 @@ import SwiftData
 import SwiftUI
 
 struct NewFollowUp: View {
+    var initialDay: Date? = nil
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Person.updatedAt, order: .reverse) private var people: [Person]
     @State private var person: Person?
@@ -9,7 +10,7 @@ struct NewFollowUp: View {
 
     var body: some View {
         if let person {
-            FollowUpEditor(person: person)
+            FollowUpEditor(person: person, initialDay: initialDay)
         } else {
             NavigationStack {
                 let matches = people.filter(RecordSearch(query).matches)
@@ -50,10 +51,11 @@ struct FollowUpEditor: View {
         var id: String { rawValue }
     }
 
-    init(person: Person, item: FollowUp? = nil, suggestion: String = "") {
+    init(person: Person, item: FollowUp? = nil, suggestion: String = "", initialDay: Date? = nil) {
         self.person = person
         self.item = item
-        let draft = FollowUpDraft(item: item, suggestion: suggestion)
+        var draft = FollowUpDraft(item: item, suggestion: suggestion)
+        if item == nil, let initialDay { draft.dueAt = FollowUpDraft.suggestedTime(on: initialDay) }
         original = draft
         _draft = State(initialValue: draft)
     }

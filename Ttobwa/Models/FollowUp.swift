@@ -59,6 +59,14 @@ struct FollowUpDraft: Equatable {
         return calendar.date(bySettingHour: 10, minute: 0, second: 0, of: day) ?? day
     }
 
+    static func suggestedTime(on date: Date, now: Date = .now, calendar: Calendar = .current) -> Date {
+        let ten = morning(after: 0, now: date, calendar: calendar)
+        guard calendar.isDate(date, inSameDayAs: now), ten <= now,
+              let end = calendar.dateInterval(of: .day, for: date)?.end else { return ten }
+        let next = calendar.dateInterval(of: .hour, for: now)?.end ?? now
+        return min(next, end.addingTimeInterval(-60))
+    }
+
     enum Failure: Error { case invalid, past }
 
     func save(person: Person, editing item: FollowUp?, toggling: Bool = false,

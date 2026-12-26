@@ -31,6 +31,7 @@ struct PeopleView: View {
             }
             .listStyle(.insetGrouped)
             .navigationTitle("또봐")
+            .navigationBarTitleDisplayMode(.large)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                         prompt: "이름, 소속, 만난 곳 검색")
             .navigationDestination(for: Person.self) { person in
@@ -83,6 +84,7 @@ struct PeopleView: View {
         } else {
             picker.pickerStyle(.segmented)
                 .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
         }
     }
@@ -107,14 +109,15 @@ struct PeopleView: View {
                 .listRowBackground(Color.clear)
         } else {
             ContentUnavailableView {
-                Label(people.isEmpty ? "처음 만난 날부터" : "아직 등록된 사람이 없어요",
+                Label(people.isEmpty ? "첫 사람을 등록해 보세요" : "아직 등록된 사람이 없어요",
                       systemImage: "person.crop.circle.badge.plus")
             } description: {
-                Text(people.isEmpty ? "이름과 만난 장소를 남겨 두세요.\n취향과 추억은 천천히 채워 가면 돼요."
+                Text(people.isEmpty ? "이름만 적어도 돼요.\n취향과 추억은 나중에 더할 수 있어요."
                      : "사람을 추가하거나 다른 관계를 선택해 보세요.")
             } actions: {
                 Button("사람 추가") { editor = Editor() }
                     .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
                     .accessibilityIdentifier(emptyAddIdentifier)
             }
             .listRowBackground(Color.clear)

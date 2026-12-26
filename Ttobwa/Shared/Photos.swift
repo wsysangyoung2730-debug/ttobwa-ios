@@ -40,7 +40,7 @@ struct PhotoField: View {
     @Binding var data: Data?
     let isPortrait: Bool
     @State private var item: PhotosPickerItem?
-    @State private var loading = false
+    @Binding var loading: Bool
     @State private var failed = false
 
     var body: some View {
@@ -54,7 +54,13 @@ struct PhotoField: View {
                     .accessibilityLabel("선택한 사진")
             }
             HStack {
-                PhotosPicker(selection: $item, matching: .images) {
+                PhotosPicker(selection: Binding(
+                    get: { item },
+                    set: { value in
+                        item = value
+                        loading = value != nil
+                    }
+                ), matching: .images) {
                     Label(data == nil ? "사진 추가" : "사진 변경", systemImage: "photo.badge.plus")
                 }
                 if loading {
@@ -68,7 +74,6 @@ struct PhotoField: View {
         }
         .task(id: item) {
             guard let selection = item else { return }
-            loading = true
             defer {
                 if item == selection {
                     loading = false

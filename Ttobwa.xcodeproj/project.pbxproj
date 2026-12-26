@@ -15,6 +15,7 @@
 		1910FD8D25DCA09CAFDB8B6C /* Records.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13A8A15753B6A6E9DFD7F54A /* Records.swift */; };
 		21125C6E8456FE4EC14E6358 /* AnniversaryDigest.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6DB91886440C3B6E5EDF11E /* AnniversaryDigest.swift */; };
 		280618928C36D013E74554C6 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB98F674BA761B5F75E6638A /* SearchView.swift */; };
+		3747D72BDC8AD26F7F75306A /* TtobwaUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A2D03EB4DAFA2395A3FD455 /* TtobwaUITests.swift */; };
 		3C29E4A7736D52A8063ED16B /* MemoStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BAF1044FDE814A558E334FE /* MemoStoreTests.swift */; };
 		43E41A80EB77E9B077672BD9 /* Journal.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1454FEAD9B0F821659A386E /* Journal.swift */; };
 		4F62FDB9D0ADA9F22BE7A0F5 /* ContactSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFFF5FBA072EFD45EAA254BA /* ContactSelection.swift */; };
@@ -64,6 +65,13 @@
 			remoteGlobalIDString = CED7DACA0E7402E5C54393E7;
 			remoteInfo = Ttobwa;
 		};
+		CF6639D75C6FF9AFE9B54624 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 09F5CDFCA2358C8D9FFBD800 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CED7DACA0E7402E5C54393E7;
+			remoteInfo = Ttobwa;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
@@ -76,6 +84,7 @@
 		13A8A15753B6A6E9DFD7F54A /* Records.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Records.swift; sourceTree = "<group>"; };
 		239BD3FDC6A905F00CB398B6 /* LockSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockSession.swift; sourceTree = "<group>"; };
 		27571C3A79B97DC5B1159F3C /* MemoryEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryEditor.swift; sourceTree = "<group>"; };
+		2A2D03EB4DAFA2395A3FD455 /* TtobwaUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TtobwaUITests.swift; sourceTree = "<group>"; };
 		2BAF1044FDE814A558E334FE /* MemoStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoStoreTests.swift; sourceTree = "<group>"; };
 		2CD32BDF091FF5BAE24EC859 /* TtobwaTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TtobwaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		2E8A711EA9F241CA390D5E9E /* AnniversarySections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnniversarySections.swift; sourceTree = "<group>"; };
@@ -106,6 +115,7 @@
 		C09681BDF8368019957C5B80 /* Person.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Person.swift; sourceTree = "<group>"; };
 		C0A957079F735E2D0C3884A1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C2A7FB9F86688B2F40BD5059 /* PersonEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonEditor.swift; sourceTree = "<group>"; };
+		C57B91657FD5136958569E2D /* TtobwaUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TtobwaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C64D88F2528DA04CD4DE99E1 /* Storage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Storage.swift; sourceTree = "<group>"; };
 		CB36DB4F4372ACB1ACD761A9 /* ProfileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileTests.swift; sourceTree = "<group>"; };
 		DBFCFA351B7A894BC7EC9595 /* ProfileSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileSections.swift; sourceTree = "<group>"; };
@@ -181,8 +191,17 @@
 			children = (
 				BCC48E7C2EFA138A9B6BE591 /* Ttobwa.app */,
 				2CD32BDF091FF5BAE24EC859 /* TtobwaTests.xctest */,
+				C57B91657FD5136958569E2D /* TtobwaUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		667E1E425FE07E1725C4A040 /* TtobwaUITests */ = {
+			isa = PBXGroup;
+			children = (
+				2A2D03EB4DAFA2395A3FD455 /* TtobwaUITests.swift */,
+			);
+			path = TtobwaUITests;
 			sourceTree = "<group>";
 		};
 		81C44D9B2340D367372107A6 /* People */ = {
@@ -225,6 +244,7 @@
 			children = (
 				1EC0FC3A4741225011FB7B53 /* Ttobwa */,
 				48B5C08AC50012AB69855C5A /* TtobwaTests */,
+				667E1E425FE07E1725C4A040 /* TtobwaUITests */,
 				48D592EB2E80ACD5F23097FA /* Products */,
 			);
 			sourceTree = "<group>";
@@ -281,6 +301,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		14CF7AA8D40630AA7A6F99C4 /* TtobwaUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BFA21DD3359ADEE304D25437 /* Build configuration list for PBXNativeTarget "TtobwaUITests" */;
+			buildPhases = (
+				8B55C36C8ADCA2977CAD4956 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5A1A199A5CAA6FDAA5DC0139 /* PBXTargetDependency */,
+			);
+			name = TtobwaUITests;
+			packageProductDependencies = (
+			);
+			productName = TtobwaUITests;
+			productReference = C57B91657FD5136958569E2D /* TtobwaUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		1B2DC57C9005FF3B576E9116 /* TtobwaTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 4EAF13F94A8B41B4352C5B42 /* Build configuration list for PBXNativeTarget "TtobwaTests" */;
@@ -326,6 +364,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					14CF7AA8D40630AA7A6F99C4 = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = CED7DACA0E7402E5C54393E7;
+					};
 					1B2DC57C9005FF3B576E9116 = {
 						ProvisioningStyle = Automatic;
 					};
@@ -350,6 +392,7 @@
 			targets = (
 				CED7DACA0E7402E5C54393E7 /* Ttobwa */,
 				1B2DC57C9005FF3B576E9116 /* TtobwaTests */,
+				14CF7AA8D40630AA7A6F99C4 /* TtobwaUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -426,9 +469,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		8B55C36C8ADCA2977CAD4956 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3747D72BDC8AD26F7F75306A /* TtobwaUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		5A1A199A5CAA6FDAA5DC0139 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CED7DACA0E7402E5C54393E7 /* Ttobwa */;
+			targetProxy = CF6639D75C6FF9AFE9B54624 /* PBXContainerItemProxy */;
+		};
 		B4B4C8A1096F3A099C122810 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = CED7DACA0E7402E5C54393E7 /* Ttobwa */;
@@ -469,6 +525,22 @@
 			};
 			name = Debug;
 		};
+		3A1B4D5D804445C6756CD285 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wsysangyoung.ttobwa.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Ttobwa;
+			};
+			name = Release;
+		};
 		56506F9CC13ED7611EA1E8F4 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -489,6 +561,22 @@
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B14C81FF639FA0B75385B7A2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wsysangyoung.ttobwa.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Ttobwa;
 			};
 			name = Debug;
 		};
@@ -663,6 +751,15 @@
 			buildConfigurations = (
 				BEC23D22FC2EE344D7FE03CC /* Debug */,
 				DEA1A6DC6187512DA400E31B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BFA21DD3359ADEE304D25437 /* Build configuration list for PBXNativeTarget "TtobwaUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B14C81FF639FA0B75385B7A2 /* Debug */,
+				3A1B4D5D804445C6756CD285 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

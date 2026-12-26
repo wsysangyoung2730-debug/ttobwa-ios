@@ -132,6 +132,7 @@ struct PersonEditor: View {
                 }
             }
             .pickerStyle(.segmented)
+            .accessibilityIdentifier("person.relation")
             TextField("소속", text: $draft.organization).textContentType(.organizationName)
             TextField("직업", text: $draft.occupation).textContentType(.jobTitle)
             Toggle(isOn: $draft.isFavorite) { Label("즐겨찾기", systemImage: "star") }

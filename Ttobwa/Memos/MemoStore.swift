@@ -5,7 +5,9 @@ extension MemoProfile {
     init(person: Person) {
         values = [
             .mbti: person.mbti, .likes: person.likes,
-            .dislikes: person.dislikes, .hobbies: person.hobbies
+            .dislikes: person.dislikes, .hobbies: person.hobbies,
+            .organization: person.organization, .occupation: person.occupation,
+            .instagram: person.instagram, .phone: person.phone
         ]
     }
 }
@@ -36,6 +38,10 @@ enum MemoStore {
             if let likes = values[.likes] { person.likes = likes }
             if let dislikes = values[.dislikes] { person.dislikes = dislikes }
             if let hobbies = values[.hobbies] { person.hobbies = hobbies }
+            if let organization = values[.organization] { person.organization = organization }
+            if let occupation = values[.occupation] { person.occupation = occupation }
+            if let instagram = values[.instagram] { person.instagram = instagram }
+            if let phone = values[.phone] { person.phone = phone }
         }
         person.updatedAt = .now
         try context.commitChanges()

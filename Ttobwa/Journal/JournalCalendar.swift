@@ -7,6 +7,8 @@ struct JournalCalendar: View {
     let today: Date
     @Binding var selection: Date
     let add: (Date?) -> Void
+    @Binding var selectedProfile: Person?
+    @State private var planning = false
     @Environment(\.timeZone) private var timeZone
 
     var body: some View {
@@ -36,8 +38,11 @@ struct JournalCalendar: View {
                         .accessibilityElement(children: .combine)
                     }
                 }
+                ForEach(day.plans) { item in
+                    FollowUpRow(item: item, openProfile: { selectedProfile = $0 })
+                }
                 ForEach(day.entries) { JournalLink(entry: $0) }
-                if day.entries.isEmpty && day.birthdays.isEmpty {
+                if day.entries.isEmpty && day.birthdays.isEmpty && day.plans.isEmpty {
                     Text(emptyMessage).font(.subheadline).foregroundStyle(.secondary)
                 }
                 if query.trimmed.isEmpty {
@@ -49,12 +54,18 @@ struct JournalCalendar: View {
                     } else if filter == .memos, month.calendar.isDate(selection, inSameDayAs: today) {
                         Button("메모 추가", systemImage: "plus.circle") { add(nil) }
                     }
+                    if !people.isEmpty, filter == .all,
+                       month.calendar.compare(selection, to: today, toGranularity: .day) != .orderedAscending {
+                        Button("이날 챙길 일 추가", systemImage: "checklist") { planning = true }
+                            .accessibilityIdentifier("calendar.addPlan")
+                    }
                 }
             } header: {
                 Text(day.date, format: .dateTime.month().day().weekday(.wide))
                     .font(.headline)
                     .foregroundStyle(.primary)
             }
+            .sheet(isPresented: $planning) { NewFollowUp(initialDay: day.date) }
         }
     }
 
@@ -162,7 +173,7 @@ private struct MonthGrid: View {
                             Circle().strokeBorder(Color.forest, lineWidth: 1.5)
                         }
                     }
-                HStack(spacing: 2) {
+                HStack(spacing: 1) {
                     ForEach(JournalMonth.Marker.allCases, id: \.self) { item in
                         if counts[item] != nil { item.symbol }
                     }
@@ -199,6 +210,7 @@ private extension JournalMonth.Marker {
         case .memory: Circle().fill(Color.forest).frame(width: 6, height: 6)
         case .meeting: Rectangle().fill(.orange).frame(width: 5, height: 5).rotationEffect(.degrees(45))
         case .memo: RoundedRectangle(cornerRadius: 1).fill(.blue).frame(width: 6, height: 6)
+        case .followUp: Image(systemName: "checkmark").font(.system(size: 7, weight: .bold)).foregroundStyle(.indigo).accessibilityHidden(true)
         case .birthday: Image(systemName: "heart.fill").font(.system(size: 7)).foregroundStyle(.pink).accessibilityHidden(true)
         }
     }

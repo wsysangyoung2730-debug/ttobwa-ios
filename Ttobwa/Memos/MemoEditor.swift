@@ -37,6 +37,7 @@ struct MemoEditor: View {
                         .lineLimit(5...15)
                         .focused($isWriting)
                         .accessibilityLabel("메모 내용")
+                        .accessibilityIdentifier("memo.text")
                     Toggle(isOn: $pinned) {
                         Label("상단에 고정", systemImage: pinned ? "pin.fill" : "pin")
                     }
@@ -62,6 +63,7 @@ struct MemoEditor: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("저장") { save() }
                         .disabled(text.trimmed.isEmpty || !hasChanges)
+                        .accessibilityIdentifier("memo.save")
                 }
             }
             .onAppear { isWriting = memo == nil }

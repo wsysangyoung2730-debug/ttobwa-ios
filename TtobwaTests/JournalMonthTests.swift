@@ -82,3 +82,36 @@ final class JournalMonthTests: XCTestCase {
         }
     }
 }
+
+extension JournalMonthTests {
+    func testPlansAreShownOnDueDayWithTheirCompletionState() {
+        let person = Person(name: "지안")
+        let early = FollowUp(title: "세미나", dueAt: date(2027, 1, 1, hour: 9), person: person)
+        let late = FollowUp(title: "기차", dueAt: date(2027, 1, 1, hour: 18), person: person)
+        let old = FollowUp(title: "다과", dueAt: date(2026, 12, 31, hour: 23), person: person)
+        late.completedAt = date(2027, 1, 2)
+        person.followUps = [late, old, early]
+        func month(_ filter: RecordFilter = .all, _ query: String = "") -> JournalMonth {
+            JournalMonth(people: [person], containing: date(2027, 1, 20),
+                         filter: filter, query: query, timeZone: seoul)
+        }
+        XCTAssertEqual(month().totals, [.followUp: 2])
+        XCTAssertEqual(month().days[0].plans.map(\.id), [early.id, late.id])
+        XCTAssertNotNil(month().days[0].plans[1].completedAt)
+        XCTAssertTrue(month(.memories).totals.isEmpty)
+        XCTAssertEqual(month(.all, "지안 기차").days[0].plans.map(\.id), [late.id])
+    }
+
+    func testSelectedDayDoesNotSlipToTomorrowAtNight() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = seoul
+        let day = date(2027, 5, 1)
+        let late = date(2027, 5, 1, hour: 23)
+        let selected = FollowUpDraft.suggestedTime(on: day, now: late, calendar: calendar)
+        XCTAssertGreaterThan(selected, late)
+        XCTAssertTrue(calendar.isDate(day, inSameDayAs: selected))
+        XCTAssertEqual(FollowUpDraft.suggestedTime(on: day, now: day, calendar: calendar), date(2027, 5, 1, hour: 13))
+        XCTAssertEqual(FollowUpDraft.suggestedTime(on: date(2027, 5, 2), now: day, calendar: calendar),
+                       date(2027, 5, 2, hour: 10))
+    }
+}

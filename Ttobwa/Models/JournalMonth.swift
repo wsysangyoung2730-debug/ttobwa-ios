@@ -7,6 +7,7 @@ struct JournalMonth {
         case meeting = "첫 만남"
         case memo = "메모"
         case birthday = "생일"
+        case followUp = "챙길 일"
     }
 
     struct Birthday: Identifiable {
@@ -21,6 +22,7 @@ struct JournalMonth {
         let number: Int
         let entries: [JournalEntry]
         let birthdays: [Birthday]
+        let plans: [FollowUp]
         var id: Date { date }
 
         var counts: [Marker: Int] {
@@ -32,6 +34,7 @@ struct JournalMonth {
                 case .memo: result[.memo, default: 0] += 1
                 }
             }
+            if !plans.isEmpty { result[.followUp] = plans.count }
             if !birthdays.isEmpty { result[.birthday] = birthdays.count }
             return result
         }
@@ -63,6 +66,18 @@ struct JournalMonth {
                                         within: month.start..<month.end, calendar: calendar)
         let grouped = Dictionary(grouping: entries) { calendar.component(.day, from: $0.date) }
 
+        var plans: [Int: [FollowUp]] = [:]
+        if filter == .all {
+            let search = RecordSearch(query)
+            for person in people {
+                for item in person.followUps where (month.start..<month.end).contains(item.dueAt) {
+                    if query.trimmed.isEmpty || search.containsAllWords(in: person.name + " " + item.title) {
+                        plans[calendar.component(.day, from: item.dueAt), default: []].append(item)
+                    }
+                }
+            }
+        }
+
         var birthdays: [Int: [Birthday]] = [:]
         if filter == .all, query.trimmed.isEmpty {
             let monthNumber = calendar.component(.month, from: date)
@@ -84,7 +99,8 @@ struct JournalMonth {
                 if first.observedEarly != second.observedEarly { return !first.observedEarly }
                 return first.person.name.localizedStandardCompare(second.person.name) == .orderedAscending
             }
-            return Day(date: day, number: number, entries: grouped[number] ?? [], birthdays: sorted)
+            return Day(date: day, number: number, entries: grouped[number] ?? [], birthdays: sorted,
+                       plans: (plans[number] ?? []).sorted { $0.dueAt < $1.dueAt })
         }
         totals = days.reduce(into: [:]) { result, day in
             result.merge(day.counts, uniquingKeysWith: +)

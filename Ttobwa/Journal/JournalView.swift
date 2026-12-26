@@ -10,6 +10,7 @@ struct JournalView: View {
     @State private var today = Date.now
     @State private var showingCalendar = false
     @State private var selection = Date.now
+    @State private var selectedProfile: Person?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private struct NewRecord: Identifiable {
@@ -35,12 +36,13 @@ struct JournalView: View {
 
                 if showingCalendar {
                     JournalCalendar(people: people, filter: filter, query: query, today: today,
-                                    selection: $selection, add: startWriting)
+                                    selection: $selection, add: startWriting, selectedProfile: $selectedProfile)
                 } else {
                     feed
                 }
             }
             .navigationTitle("기록")
+            .navigationDestination(item: $selectedProfile) { PersonDetailView(person: $0) }
             .onAppear { today = .now }
             .onChange(of: today) { previous, current in
                 if Calendar.current.isDate(selection, inSameDayAs: previous) { selection = current }

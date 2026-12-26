@@ -52,17 +52,7 @@ final class Person {
     }
 
     func matches(_ query: String) -> Bool {
-        let words = query.split(whereSeparator: \.isWhitespace).map(String.init)
-        guard !words.isEmpty else { return true }
-        let profile = [name, organization, occupation, metPlace, metContext, mbti, likes,
-                       dislikes, hobbies, traits, instagram, phone, relation.rawValue]
-        return words.allSatisfy { word in
-            profile.contains { $0.localizedStandardContains(word) } ||
-                memos.contains { $0.text.localizedStandardContains(word) } ||
-                memories.contains { event in
-                    [event.title, event.details, event.place].contains { $0.localizedStandardContains(word) }
-                }
-        }
+        RecordSearch(query).matches(self)
     }
 }
 

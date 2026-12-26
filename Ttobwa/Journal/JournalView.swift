@@ -137,7 +137,7 @@ private struct NewRecordView: View {
                     .pickerStyle(.segmented)
                     .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
                     Section("누구에 대한 기록인가요?") {
-                        let results = people.filter { $0.matches(query) }
+                        let results = people.filter(RecordSearch(query).matches)
                         if results.isEmpty { Text("일치하는 사람이 없어요.").foregroundStyle(.secondary) }
                         ForEach(results) { person in
                             Button { selection = person } label: {

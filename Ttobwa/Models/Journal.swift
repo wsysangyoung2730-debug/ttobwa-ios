@@ -63,12 +63,9 @@ struct JournalEntry: Identifiable {
                 }
             }
         }
-        let words = query.split(whereSeparator: \.isWhitespace).map(String.init)
-        if !words.isEmpty {
-            result = result.filter { entry in
-                let haystack = [entry.person.name, entry.label, entry.text].joined(separator: " ")
-                return words.allSatisfy { haystack.localizedStandardContains($0) }
-            }
+        if !query.trimmed.isEmpty {
+            let search = RecordSearch(query)
+            result = result.filter(search.matches)
         }
         let calendar = Calendar.current
         return result.sorted {

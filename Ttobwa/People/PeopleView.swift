@@ -7,10 +7,22 @@ struct PeopleView: View {
     @Query private var people: [Person]
     @AppStorage("people.order") private var order: PeopleOrder = .name
     @State private var query = ""
-    @State private var relation: Relation?
+    @State private var filter = RelationFilter.all
     @State private var editor: Editor?
     @State private var saveFailed = false
     @State private var settings = false
+
+    private enum RelationFilter: Hashable {
+        case all
+        case only(Relation)
+
+        var relation: Relation? {
+            switch self {
+            case .all: nil
+            case .only(let relation): relation
+            }
+        }
+    }
 
     private struct Editor: Identifiable {
         let id = UUID()
@@ -19,17 +31,20 @@ struct PeopleView: View {
 
     var body: some View {
         NavigationStack {
-            let results = order.sorted(people, relation: relation, query: query)
+            let results = order.sorted(people, relation: filter.relation, query: query)
             List {
-                relationFilter
+                Section {
+                    relationFilter
+                }
                 if results.isEmpty {
                     emptyList
                 } else {
                     rows(results.filter(\.isFavorite), title: "즐겨찾기")
-                    rows(results.filter { !$0.isFavorite }, title: relation?.rawValue ?? "모든 사람")
+                    rows(results.filter { !$0.isFavorite }, title: filter.relation?.rawValue ?? "모든 사람")
                 }
             }
             .listStyle(.insetGrouped)
+            .listSectionSpacing(16)
             .navigationTitle("또봐")
             .navigationBarTitleDisplayMode(.large)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
@@ -59,10 +74,10 @@ struct PeopleView: View {
             }
             .sheet(isPresented: $settings) { SettingsView() }
             .sheet(item: $editor) { route in
-                PersonEditor(person: route.person, initialRelation: relation ?? .acquaintance,
+                PersonEditor(person: route.person, initialRelation: filter.relation ?? .acquaintance,
                              onCreate: { profile in
                     query = ""
-                    if relation != nil { relation = profile.relation }
+                    if filter != .all { filter = .only(profile.relation) }
                 })
             }
             .alert("즐겨찾기를 저장하지 못했어요", isPresented: $saveFailed) {
@@ -73,16 +88,17 @@ struct PeopleView: View {
 
     @ViewBuilder
     private var relationFilter: some View {
-        let picker = Picker("관계", selection: $relation) {
-            Text("전체").tag(nil as Relation?)
+        let picker = Picker("관계", selection: $filter) {
+            Text("전체").tag(RelationFilter.all)
             ForEach(Relation.allCases) { value in
-                Text(value.rawValue).tag(Optional(value))
+                Text(value.rawValue).tag(RelationFilter.only(value))
             }
         }
         if typeSize.isAccessibilitySize {
             picker.pickerStyle(.menu)
         } else {
             picker.pickerStyle(.segmented)
+                .frame(minHeight: 44)
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)

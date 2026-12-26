@@ -7,8 +7,9 @@ enum PeopleOrder: String, CaseIterable {
     case met = "첫 만남 최신순"
 
     func sorted(_ people: [Person], relation: Relation?, query: String) -> [Person] {
-        people.filter {
-            (relation == nil || $0.relation == relation) && $0.matches(query)
+        let search = RecordSearch(query)
+        return people.filter {
+            (relation == nil || $0.relation == relation) && search.matches($0)
         }.sorted { left, right in
             switch self {
             case .newest where left.createdAt != right.createdAt:

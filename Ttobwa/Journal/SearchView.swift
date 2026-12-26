@@ -13,7 +13,7 @@ struct SearchView: View {
                 if query.trimmed.isEmpty {
                     suggestions
                 } else {
-                    let matches = people.filter { $0.matches(query) }
+                    let matches = people.filter(RecordSearch(query).matches)
                     let entries = JournalEntry.feed(people, query: query)
                     if matches.isEmpty && entries.isEmpty {
                         ContentUnavailableView.search(text: query).listRowBackground(Color.clear)

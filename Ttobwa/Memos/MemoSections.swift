@@ -7,6 +7,7 @@ struct MemoSections: View {
     let person: Person
     @State private var isAdding = false
     @State private var editing: Memo?
+    @State private var planning: Memo?
     @State private var pendingDeletion: Memo?
     @State private var showDeleteConfirmation = false
     @State private var showError = false
@@ -54,6 +55,9 @@ struct MemoSections: View {
             Text("메모 \(filtered.count)개")
         }
         .sheet(isPresented: $isAdding) { MemoEditor(person: person) }
+        .sheet(item: $planning) { memo in
+            FollowUpEditor(person: person, suggestion: memo.text)
+        }
         .sheet(item: $editing) { MemoEditor(person: person, memo: $0) }
         .alert("메모를 삭제할까요?", isPresented: $showDeleteConfirmation, presenting: pendingDeletion) { memo in
             Button("삭제", role: .destructive) {
@@ -106,6 +110,7 @@ struct MemoSections: View {
         .contextMenu {
             Button("편집", systemImage: "pencil") { editing = memo }
             pinButton(for: memo)
+            Button("챙길 일로 추가", systemImage: "checklist") { planning = memo }
             Button("복사", systemImage: "doc.on.doc") { UIPasteboard.general.string = memo.text }
             deleteButton(for: memo)
         }

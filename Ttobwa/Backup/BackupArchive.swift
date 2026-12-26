@@ -3,9 +3,13 @@ import ImageIO
 
 enum BackupFailure: LocalizedError, Equatable {
     case empty, tooLarge, damaged, unsupported, conflict, changed, unreadable
+    case password, protection, unlock
 
     var errorDescription: String? {
         switch self {
+        case .password: return "앞뒤 공백을 제외하고 12자 이상의 암호를 입력해 주세요. 최대 1,024바이트까지 사용할 수 있어요."
+        case .protection: return "백업을 암호화할 수 없어요. 다시 시도해 주세요."
+        case .unlock: return "암호가 맞지 않거나 파일이 손상됐어요. 암호와 백업 파일을 확인해 주세요."
         case .empty: return "백업할 사람이 없어요."
         case .tooLarge: return "한 번에 처리할 수 있는 크기를 넘었어요. 백업은 최대 64MB, 사진 한 장은 최대 8MB예요."
         case .damaged: return "백업 형식이나 기록에 문제가 있어요. 원본 파일을 다시 선택해 주세요."
@@ -22,7 +26,7 @@ struct BackupArchive: Codable, Sendable {
     static let maxBytes = 64 * 1024 * 1024
     static let maxImageBytes = 8 * 1024 * 1024
     static let signature = "ttobwa.personal-backup"
-    static let currentVersion = 1
+    static let currentVersion = 2
 
     let format: String
     let version: Int
@@ -41,6 +45,14 @@ struct BackupArchive: Codable, Sendable {
         let createdAt, updatedAt: Date
         let memos: [Note]
         let memories: [Event]
+        let followUps: [Plan]?
+    }
+
+    struct Plan: Codable, Sendable {
+        let id: UUID
+        let title: String
+        let dueAt: Date
+        let completedAt: Date?
     }
 
     struct Note: Codable, Sendable {
@@ -77,7 +89,7 @@ struct BackupArchive: Codable, Sendable {
         let decoder = JSONDecoder()
         guard let header = try? decoder.decode(Header.self, from: data),
               header.format == signature else { throw BackupFailure.damaged }
-        guard header.version == currentVersion else { throw BackupFailure.unsupported }
+        guard (1...currentVersion).contains(header.version) else { throw BackupFailure.unsupported }
         guard let archive = try? decoder.decode(Self.self, from: data) else { throw BackupFailure.damaged }
         try archive.validate()
         return archive
@@ -100,6 +112,10 @@ struct BackupArchive: Codable, Sendable {
             for memo in profile.memos {
                 try check(memo.id, memo.text, memo.createdAt, memo.updatedAt)
             }
+            if version >= 2 && profile.followUps == nil { throw BackupFailure.damaged }
+            for plan in profile.followUps ?? [] {
+                try check(plan.id, plan.title, plan.dueAt, plan.completedAt)
+            }
             for event in profile.memories {
                 try check(event.id, event.title, event.createdAt, event.updatedAt, event.date)
                 try Self.checkImage(event.photo)
@@ -121,30 +137,34 @@ struct BackupArchive: Codable, Sendable {
         else { throw BackupFailure.damaged }
     }
 
-    static func read(from url: URL) throws -> Self {
+    static func readFile(from url: URL) throws -> Data {
         let granted = url.startAccessingSecurityScopedResource()
         defer { if granted { url.stopAccessingSecurityScopedResource() } }
         var error: NSError?
-        var result: Result<Self, Error>?
+        var result: Result<Data, Error>?
         NSFileCoordinator().coordinate(readingItemAt: url, options: .withoutChanges, error: &error) { file in
-            result = Result { try readContents(of: file) }
+            result = Result { try readBytes(of: file) }
         }
         guard let result, error == nil else { throw BackupFailure.unreadable }
         return try result.get()
     }
 
     static func readContents(of file: URL) throws -> Self {
+        try decode(readBytes(of: file, limit: maxBytes))
+    }
+
+    static func readBytes(of file: URL, limit: Int = SecureBackup.maxFileBytes) throws -> Data {
         let metadata = try file.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
         guard metadata.isRegularFile == true else { throw BackupFailure.unreadable }
-        if let size = metadata.fileSize, size > maxBytes { throw BackupFailure.tooLarge }
+        if let size = metadata.fileSize, size > limit { throw BackupFailure.tooLarge }
         let handle = try FileHandle(forReadingFrom: file)
         defer { try? handle.close() }
         // Bound reads even if the provider omits or changes the reported file size.
         var data = Data()
         while let chunk = try handle.read(upToCount: 1_048_576), !chunk.isEmpty {
-            guard data.count + chunk.count <= maxBytes else { throw BackupFailure.tooLarge }
+            guard data.count + chunk.count <= limit else { throw BackupFailure.tooLarge }
             data.append(chunk)
         }
-        return try decode(data)
+        return data
     }
 }

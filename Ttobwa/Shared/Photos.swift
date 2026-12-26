@@ -22,8 +22,10 @@ struct PersonAvatar: View {
                 let tone = [Color.forest, .orange, .indigo, .pink, .teal][Int(person.id.uuid.0) % 5]
                 ZStack {
                     Circle().fill(tone.opacity(0.17))
-                    Text(String(person.name.suffix(1)))
+                    Text(person.monogram)
                         .font(.system(size: size * 0.43, weight: .semibold, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.65)
                         .foregroundStyle(.primary)
                 }
             }
@@ -44,10 +46,10 @@ struct PhotoField: View {
     var body: some View {
         VStack(spacing: 12) {
             if let data, let image = UIImage(data: data) {
-                Image(uiImage: image)
-                    .resizable().scaledToFill()
+                Color.clear
                     .frame(width: isPortrait ? 92 : nil, height: isPortrait ? 92 : 164)
                     .frame(maxWidth: isPortrait ? 92 : .infinity)
+                    .overlay { Image(uiImage: image).resizable().scaledToFill() }
                     .clipShape(RoundedRectangle(cornerRadius: isPortrait ? 46 : 14))
                     .accessibilityLabel("선택한 사진")
             }

@@ -8,7 +8,7 @@ struct TtobwaApp: App {
     var body: some Scene {
         WindowGroup {
             if let container {
-                RootView()
+                PrivacyContainer { RootView() }
                     .modelContainer(container)
                     .tint(.forest)
                     .environment(\.locale, Locale(identifier: "ko_KR"))

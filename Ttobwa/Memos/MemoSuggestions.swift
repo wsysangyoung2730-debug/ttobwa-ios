@@ -7,6 +7,37 @@ struct MemoSuggestion: Hashable {
         case likes = "좋아해요"
         case dislikes = "싫어해요"
         case hobbies = "취미"
+        case organization = "소속"
+        case occupation = "직업"
+        case instagram = "인스타그램"
+        case phone = "전화번호"
+
+        var allowsMultiple: Bool {
+            switch self {
+            case .likes, .dislikes, .hobbies: true
+            default: false
+            }
+        }
+
+        func validated(_ input: String) -> MemoSuggestion? {
+            var value = input.trimmed
+            guard !value.isEmpty, !value.contains(where: \.isNewline) else { return nil }
+            switch self {
+            case .phone:
+                guard value.count <= 32, ProfileContact.phoneURL(value) != nil else { return nil }
+            case .instagram:
+                guard let handle = ProfileContact.handle(value) else { return nil }
+                value = handle
+            case .mbti:
+                value = value.uppercased()
+                guard value.range(of: #"^[IE][NS][TF][JP]$"#, options: .regularExpression) != nil else { return nil }
+            case .likes, .dislikes, .hobbies:
+                guard value.count <= 40, !value.contains(where: { ",，·".contains($0) }) else { return nil }
+            case .organization, .occupation:
+                guard value.count <= 80 else { return nil }
+            }
+            return MemoSuggestion(field: self, value: value)
+        }
 
         var opposite: Field? {
             switch self {
@@ -20,7 +51,10 @@ struct MemoSuggestion: Hashable {
     let field: Field
     let value: String
 
-    fileprivate var key: String { Self.normalized(value) }
+    fileprivate var key: String {
+        if field == .phone, let number = ProfileContact.phoneKey(value) { return number }
+        return Self.normalized(value)
+    }
 
     fileprivate static func normalized(_ text: String) -> String {
         text.filter { !$0.isWhitespace }.lowercased()
@@ -38,7 +72,11 @@ struct MemoProfile {
     }
 
     func contains(_ suggestion: MemoSuggestion) -> Bool {
-        items(for: suggestion.field).contains { MemoSuggestion.normalized($0) == suggestion.key }
+        if !suggestion.field.allowsMultiple {
+            guard let existing = values[suggestion.field] else { return false }
+            return suggestion.field.validated(existing)?.key == suggestion.key
+        }
+        return items(for: suggestion.field).contains { MemoSuggestion.normalized($0) == suggestion.key }
     }
 
     /// 기존 목록에는 덧붙이되, 상충하는 선호도나 MBTI 변경은 확인 문구를 함께 돌려준다.
@@ -48,9 +86,9 @@ struct MemoProfile {
         for suggestion in choices where !result.contains(suggestion) {
             let field = suggestion.field
             let previous = (result.values[field] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            if field == .mbti {
+            if !field.allowsMultiple {
                 if !previous.isEmpty {
-                    conflicts.append("MBTI  \(previous) → \(suggestion.value)")
+                    conflicts.append("\(field.rawValue)  \(previous) → \(suggestion.value)")
                 }
                 result.values[field] = suggestion.value
                 continue
@@ -94,44 +132,60 @@ enum MemoParser {
 
     private static let labels: [String: Field] = [
         "취미": .hobbies, "좋아해요": .likes, "좋아하는것": .likes, "좋아하는음식": .likes,
-        "싫어해요": .dislikes, "싫어하는것": .dislikes, "싫어하는음식": .dislikes
+        "싫어해요": .dislikes, "싫어하는것": .dislikes, "싫어하는음식": .dislikes,
+        "소속": .organization, "회사": .organization, "학교": .organization,
+        "직업": .occupation, "직무": .occupation, "인스타": .instagram, "인스타그램": .instagram,
+        "instagram": .instagram, "전화": .phone, "전화번호": .phone, "연락처": .phone
     ]
 
     static func suggestions(in text: String) -> [MemoSuggestion] {
-        let source = text.precomposedStringWithCanonicalMapping
-        let range = NSRange(source.startIndex..., in: source)
         var found: [MemoSuggestion] = []
         var seen: [Field: Set<String>] = [:]
 
         func add(_ value: String, to field: Field) {
-            let cleaned = value.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !cleaned.isEmpty, cleaned.count <= 40,
-                  !["안", "많이", "별로", "싫어", "정말", "너무", "잘", "건", "것", "특히", "제일", "전혀"].contains(cleaned) else { return }
-            let item = MemoSuggestion(field: field, value: field == .mbti ? cleaned.uppercased() : cleaned)
+            guard let item = field.validated(value) else { return }
+            if field.allowsMultiple &&
+                ["안", "많이", "별로", "싫어", "정말", "너무", "잘", "건", "것", "특히", "제일", "전혀"].contains(item.value) {
+                return
+            }
             if seen[field, default: []].insert(item.key).inserted {
                 found.append(item)
             }
         }
 
-        for (field, regex) in rules {
-            for match in regex.matches(in: source, range: range) {
-                guard let span = Range(match.range(at: 1), in: source) else { continue }
-                add(String(source[span]), to: field)
+        // 연락처는 항목을 명시한 경우에만 제안한다. 주소나 계정에 든 문자는 문장으로 해석하지 않는다.
+        for line in text.precomposedStringWithCanonicalMapping.split(whereSeparator: \.isNewline) {
+            let source = line.replacingOccurrences(
+                of: #"[,，;|·]\h*(?=[가-힣A-Za-z ]{1,14}[:：])"#, with: "\n", options: .regularExpression
+            )
+            for fragment in source.split(separator: "\n") {
+                let parts = fragment.split(maxSplits: 1, omittingEmptySubsequences: false,
+                                           whereSeparator: { $0 == ":" || $0 == "：" })
+                if parts.count == 2, let field = labels[MemoSuggestion.normalized(String(parts[0]))] {
+                    if field.allowsMultiple {
+                        for part in parts[1].split(whereSeparator: { ",，·".contains($0) }) {
+                            add(String(part), to: field)
+                        }
+                    } else {
+                        add(String(parts[1]), to: field)
+                    }
+                    continue
+                }
+
+                let sentence = String(fragment)
+                let range = NSRange(sentence.startIndex..., in: sentence)
+                for (field, regex) in rules {
+                    for match in regex.matches(in: sentence, range: range) {
+                        guard let span = Range(match.range(at: 1), in: sentence) else { continue }
+                        add(String(sentence[span]), to: field)
+                    }
+                }
             }
         }
 
-        for line in source.split(whereSeparator: \.isNewline) {
-            let parts = line.split(maxSplits: 1, whereSeparator: { $0 == ":" || $0 == "：" })
-            guard parts.count == 2, let field = labels[MemoSuggestion.normalized(String(parts[0]))] else { continue }
-            for part in parts[1].split(whereSeparator: { ",，·".contains($0) }) {
-                add(String(part), to: field)
-            }
-        }
-
-        // 한 메모에서 상반된 내용을 찾으면 어느 쪽도 단정하지 않는다.
-        let ambiguousType = (seen[.mbti]?.count ?? 0) > 1
+        // 한 메모에 상반된 선호나 서로 다른 단일 값이 나오면 어느 쪽도 단정하지 않는다.
         return found.filter { item in
-            if item.field == .mbti { return !ambiguousType }
+            if !item.field.allowsMultiple { return seen[item.field]?.count == 1 }
             guard let opposite = item.field.opposite else { return true }
             return seen[opposite]?.contains(item.key) != true
         }

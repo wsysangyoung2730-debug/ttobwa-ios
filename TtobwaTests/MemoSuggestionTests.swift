@@ -65,3 +65,35 @@ final class MemoSuggestionTests: XCTestCase {
         XCTAssertEqual(profile.values[.mbti], "ISFP")
     }
 }
+
+extension MemoSuggestionTests {
+    func testLabeledFieldsUseContactValidationAndKeepLinkOutOfMBTI() {
+        let text = """
+        소속: 구름 연구소, 직업: iOS 개발자
+        인스타그램： https://www.instagram.com/enfp/?igsh=abc
+        연락처: +82 10-0000-1234
+        """
+        XCTAssertEqual(MemoParser.suggestions(in: text), [
+            .init(field: .organization, value: "구름 연구소"),
+            .init(field: .occupation, value: "iOS 개발자"),
+            .init(field: .instagram, value: "enfp"),
+            .init(field: .phone, value: "+82 10-0000-1234")
+        ])
+        XCTAssertTrue(MemoParser.suggestions(in: "인스타: https://example.com/mira\n전화: 010-가나다").isEmpty)
+        XCTAssertTrue(MemoParser.suggestions(in: "친구 번호 010-0000-0000, @winter 따라가기").isEmpty)
+    }
+
+    func testAmbiguousAndRepeatedFields() {
+        let text = "소속: 여기\n소속: 저기\n직무: 작가\n회사: 다른 곳\n전화: 010-0000-0000\n전화: +82 10 0000 0000"
+        XCTAssertEqual(MemoParser.suggestions(in: text), [
+            .init(field: .occupation, value: "작가"), .init(field: .phone, value: "010-0000-0000")
+        ])
+        let profile = MemoProfile(values: [.phone: "01000000000", .instagram: "Winter", .occupation: "기자"])
+        let draft = MemoParser.suggestions(in: "연락처: +82 10-0000-0000\n인스타: @winter\n직업: 작가")
+        let changes = profile.applying(draft)
+        XCTAssertEqual(changes.conflicts, ["직업  기자 → 작가"])
+        XCTAssertEqual(changes.profile.values[.phone], "01000000000")
+        XCTAssertEqual(changes.profile.values[.instagram], "Winter")
+        XCTAssertEqual(changes.profile.values[.occupation], "작가")
+    }
+}

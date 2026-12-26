@@ -56,3 +56,24 @@ final class MemoStoreTests: XCTestCase {
         XCTAssertEqual(memo.text, "원래 내용")
     }
 }
+
+extension MemoStoreTests {
+    func testProfileUpdatesOnlySelectedLabeledFieldsAndRetainsMemoSource() throws {
+        let container = try Storage.makeContainer(inMemory: true)
+        let context = ModelContext(container)
+        let person = Person(name: "민하")
+        person.organization = "원래 소속"
+        context.insert(person)
+        let text = "회사: 새 소속\n직무: 연구원\n인스타: @ice.cream\n전화번호: 010-0000-0000"
+        let selected = MemoParser.suggestions(in: text).filter { $0.field != .organization }
+        let profile = MemoProfile(person: person).applying(selected).profile
+        try MemoStore.save(text: text, pinned: false, profile: profile, memo: nil, person: person, in: context)
+        let verification = ModelContext(container)
+        let restored = try XCTUnwrap(verification.fetch(FetchDescriptor<Person>()).first)
+        XCTAssertEqual(restored.organization, "원래 소속")
+        XCTAssertEqual(restored.occupation, "연구원")
+        XCTAssertEqual(restored.instagram, "ice.cream")
+        XCTAssertEqual(restored.phone, "010-0000-0000")
+        XCTAssertEqual(restored.memos.first?.text, text)
+    }
+}

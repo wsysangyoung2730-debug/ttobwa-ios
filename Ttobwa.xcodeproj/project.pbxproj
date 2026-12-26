@@ -12,6 +12,7 @@
 		6D2B299A733D3B6F6E31BB08 /* StorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67B3CDC18231701F9D4FC0E7 /* StorageTests.swift */; };
 		8498DE8D6769F0EA7885FD7C /* Storage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C64D88F2528DA04CD4DE99E1 /* Storage.swift */; };
 		CE8BDEDEAE760AF4123D5831 /* TtobwaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CEDE7006C528513DAD21007 /* TtobwaApp.swift */; };
+		F1E54FA6ADAF31DDA956ED76 /* Photos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87956BA127B4AEFDA3AD8EF2 /* Photos.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -29,6 +30,7 @@
 		2CD32BDF091FF5BAE24EC859 /* TtobwaTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TtobwaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		67B3CDC18231701F9D4FC0E7 /* StorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageTests.swift; sourceTree = "<group>"; };
 		6CEDE7006C528513DAD21007 /* TtobwaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TtobwaApp.swift; sourceTree = "<group>"; };
+		87956BA127B4AEFDA3AD8EF2 /* Photos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Photos.swift; sourceTree = "<group>"; };
 		BCC48E7C2EFA138A9B6BE591 /* Ttobwa.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Ttobwa.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C09681BDF8368019957C5B80 /* Person.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Person.swift; sourceTree = "<group>"; };
 		C64D88F2528DA04CD4DE99E1 /* Storage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Storage.swift; sourceTree = "<group>"; };
@@ -74,6 +76,7 @@
 		9B167BD0087B909F83A837E7 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				87956BA127B4AEFDA3AD8EF2 /* Photos.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -185,6 +188,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				045E9A54B8750704B422D4BB /* Person.swift in Sources */,
+				F1E54FA6ADAF31DDA956ED76 /* Photos.swift in Sources */,
 				1910FD8D25DCA09CAFDB8B6C /* Records.swift in Sources */,
 				8498DE8D6769F0EA7885FD7C /* Storage.swift in Sources */,
 				CE8BDEDEAE760AF4123D5831 /* TtobwaApp.swift in Sources */,

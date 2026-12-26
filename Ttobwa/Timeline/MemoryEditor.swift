@@ -8,6 +8,7 @@ struct MemoryEditor: View {
     @State private var draft: MemoryDraft
     @State private var confirmingDiscard = false
     @State private var saveFailed = false
+    @State private var missingParticipant = false
     @FocusState private var titleFocused: Bool
 
     private let person: Person
@@ -67,7 +68,9 @@ struct MemoryEditor: View {
             .alert("변경 사항을 저장하지 못했어요", isPresented: $saveFailed) {
                 Button("확인", role: .cancel) {}
             } message: {
-                Text("저장 공간을 확인한 후 다시 시도해 주세요.")
+                Text(missingParticipant
+                     ? "선택한 사람 중 삭제된 프로필이 있어요. 함께한 사람을 다시 선택해 주세요."
+                     : "저장 공간을 확인한 후 다시 시도해 주세요.")
             }
             .onAppear {
                 if draft.source == .memory(nil) && draft.title.isEmpty { titleFocused = true }
@@ -77,7 +80,7 @@ struct MemoryEditor: View {
     }
 
     @ViewBuilder private var memoryFields: some View {
-        Section(person.name) {
+        Section {
             TextField("제목 (필수)", text: $draft.title)
                 .focused($titleFocused)
                 .accessibilityIdentifier("memory.title")
@@ -85,6 +88,15 @@ struct MemoryEditor: View {
                 .environment(\.locale, Locale(identifier: "ko_KR"))
                 .accessibilityIdentifier("memory.date")
             TextField("장소", text: $draft.place)
+            if draft.source == .memory(nil) {
+                MemoryParticipants(primary: person, selection: $draft.additionalPersonIDs)
+            }
+        } header: {
+            Text(person.name)
+        } footer: {
+            if !draft.additionalPersonIDs.isEmpty {
+                Text("선택한 \(draft.additionalPersonIDs.count + 1)명의 타임라인에 따로 저장해요. 상대에게 전송되지 않아요.")
+            }
         }
         Section("이야기") {
             TextField("함께한 순간을 기록해 보세요.", text: $draft.details, axis: .vertical)
@@ -122,6 +134,7 @@ struct MemoryEditor: View {
             try draft.save(for: person, in: context)
             dismiss()
         } catch {
+            missingParticipant = error is MemoryDraft.SaveError
             saveFailed = true
         }
     }

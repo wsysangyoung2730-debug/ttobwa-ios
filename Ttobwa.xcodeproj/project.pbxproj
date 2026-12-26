@@ -54,6 +54,7 @@
 		AF42ED08CE05550D5D049BC2 /* MemoEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3DAEDF83B043A8F3D22CC3 /* MemoEditor.swift */; };
 		AFD8FF4E7B24E7AF97365869 /* BackupSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D7D44CBD2926CE7518B4C23 /* BackupSection.swift */; };
 		B47FFD69269A72D239A74E40 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C0A957079F735E2D0C3884A1 /* Assets.xcassets */; };
+		B6CB4E1DD7CFB34B7D883B95 /* MemoryParticipants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C7B6D195AB953907C1816A4 /* MemoryParticipants.swift */; };
 		C293AD29ECFDCBF2D59EDE7A /* JournalCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AE8FF1ED3202957156BAF9F /* JournalCalendar.swift */; };
 		CBDA3D96C4138953F937B8E4 /* SingleContactPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB993023C1015E074EFB9CC8 /* SingleContactPicker.swift */; };
 		CE8BDEDEAE760AF4123D5831 /* TtobwaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CEDE7006C528513DAD21007 /* TtobwaApp.swift */; };
@@ -107,6 +108,7 @@
 		1AD33BE7705C69A27C9D4429 /* FollowUpRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FollowUpRow.swift; sourceTree = "<group>"; };
 		1AE2BCAAE5A3DF7D620D6CE5 /* FollowUpsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FollowUpsView.swift; sourceTree = "<group>"; };
 		1C6F9630FC773FADF0BD2B5A /* FollowUpEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FollowUpEditor.swift; sourceTree = "<group>"; };
+		1C7B6D195AB953907C1816A4 /* MemoryParticipants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryParticipants.swift; sourceTree = "<group>"; };
 		239BD3FDC6A905F00CB398B6 /* LockSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockSession.swift; sourceTree = "<group>"; };
 		23E34B41720AB38CFD6E318D /* JournalMonthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalMonthTests.swift; sourceTree = "<group>"; };
 		27571C3A79B97DC5B1159F3C /* MemoryEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryEditor.swift; sourceTree = "<group>"; };
@@ -203,6 +205,7 @@
 				48BBAC355AD6153CD5762AD2 /* MemoryDetailView.swift */,
 				A6FE6B493E5808E2E471FF3B /* MemoryDraft.swift */,
 				27571C3A79B97DC5B1159F3C /* MemoryEditor.swift */,
+				1C7B6D195AB953907C1816A4 /* MemoryParticipants.swift */,
 				9FFC8BFCE6A4E45E1B350B4A /* TimelineSections.swift */,
 				F740A1E30FF7DEF59E59B930 /* TimelineYear.swift */,
 			);
@@ -536,6 +539,7 @@
 				FF3038C89B0DB4D584E254AD /* MemoryDetailView.swift in Sources */,
 				6330E81BD704D4F1D210BE1F /* MemoryDraft.swift in Sources */,
 				FB623B715BEC82DD5B0164CD /* MemoryEditor.swift in Sources */,
+				B6CB4E1DD7CFB34B7D883B95 /* MemoryParticipants.swift in Sources */,
 				FE0F2E51E306A7F0ADC30B91 /* PeopleOrder.swift in Sources */,
 				A27248AA1E2213BADDABD1BB /* PeopleView.swift in Sources */,
 				045E9A54B8750704B422D4BB /* Person.swift in Sources */,

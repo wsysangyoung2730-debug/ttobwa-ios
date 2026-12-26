@@ -18,6 +18,7 @@ struct SettingsView: View {
                     Text("또봐는 이 기기에 기록을 저장해요. 앱을 삭제하면 기록도 함께 삭제돼요.")
                 }
                 LockSection()
+                BackupSection()
                 Section("또봐 정보") {
                     NavigationLink("사용 방법") { GuideView() }
                     LabeledContent("버전", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")

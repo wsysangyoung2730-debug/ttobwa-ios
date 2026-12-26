@@ -8,6 +8,7 @@ struct PeopleView: View {
     @AppStorage("people.order") private var order: PeopleOrder = .name
     @State private var query = ""
     @State private var filter = RelationFilter.all
+    @State private var circle = CircleFilter.all
     @State private var editor: Editor?
     @State private var saveFailed = false
     @State private var settings = false
@@ -31,10 +32,15 @@ struct PeopleView: View {
 
     var body: some View {
         NavigationStack {
-            let results = order.sorted(people, relation: filter.relation, query: query)
+            let groups = SocialCircle.directory(people)
+            let hasUnassigned = people.contains { $0.circles.isEmpty }
+            let results = order.sorted(people, relation: filter.relation, query: query, circle: circle)
             List {
                 Section {
                     relationFilter
+                    if !groups.isEmpty {
+                        CircleFilterBar(groups: groups, hasUnassigned: hasUnassigned, selection: $circle)
+                    }
                 }
                 if results.isEmpty {
                     emptyList
@@ -45,10 +51,17 @@ struct PeopleView: View {
             }
             .listStyle(.insetGrouped)
             .listSectionSpacing(16)
+            .onChange(of: groups) { _, updated in
+                if case .group = circle, circle.selectedName(in: updated) == nil { circle = .all }
+                if updated.isEmpty { circle = .all }
+            }
+            .onChange(of: hasUnassigned) { _, available in
+                if !available && circle == .unassigned { circle = .all }
+            }
             .navigationTitle("또봐")
             .navigationBarTitleDisplayMode(.large)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
-                        prompt: "이름, 소속, 만난 곳 검색")
+                        prompt: "이름, 모임, 소속, 만난 곳 검색")
             .navigationDestination(for: Person.self) { person in
                 PersonDetailView(person: person)
             }
@@ -75,9 +88,11 @@ struct PeopleView: View {
             .sheet(isPresented: $settings) { SettingsView() }
             .sheet(item: $editor) { route in
                 PersonEditor(person: route.person, initialRelation: filter.relation ?? .acquaintance,
+                             initialCircle: circle.selectedName(in: groups),
                              onCreate: { profile in
                     query = ""
                     if filter != .all { filter = .only(profile.relation) }
+                    if !circle.matches(profile) { circle = .all }
                 })
             }
             .alert("즐겨찾기를 저장하지 못했어요", isPresented: $saveFailed) {
@@ -123,6 +138,15 @@ struct PeopleView: View {
             ContentUnavailableView("검색 결과가 없어요", systemImage: "magnifyingglass",
                                    description: Text("다른 이름이나 장소로 찾아보세요."))
                 .listRowBackground(Color.clear)
+        } else if circle != .all {
+            ContentUnavailableView {
+                Label("해당하는 사람이 없어요", systemImage: "person.3")
+            } description: {
+                Text("다른 관계를 선택하거나 모임 필터를 해제해 보세요.")
+            } actions: {
+                Button("모임 전체 보기") { circle = .all }
+            }
+            .listRowBackground(Color.clear)
         } else {
             ContentUnavailableView {
                 Label(people.isEmpty ? "첫 사람을 등록해 보세요" : "아직 등록된 사람이 없어요",

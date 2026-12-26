@@ -46,19 +46,23 @@ struct JournalEntry: Identifiable {
         }
     }
 
-    static func feed(_ people: [Person], filter: RecordFilter = .all, query: String = "") -> [Self] {
+    static func feed(
+        _ people: [Person], filter: RecordFilter = .all, query: String = "",
+        within period: Range<Date>? = nil, calendar: Calendar = .current
+    ) -> [Self] {
+        func includes(_ date: Date) -> Bool { period?.contains(date) ?? true }
         var result: [Self] = []
         for person in people {
             if filter != .memories {
-                for memo in person.memos {
+                for memo in person.memos where includes(memo.createdAt) {
                     result.append(Self(person: person, content: .memo(memo), date: memo.createdAt, id: .memo(memo.id)))
                 }
             }
             if filter != .memos {
-                for event in person.memories {
+                for event in person.memories where includes(event.date) {
                     result.append(Self(person: person, content: .memory(event), date: event.date, id: .memory(event.id)))
                 }
-                if let day = person.metDate {
+                if let day = person.metDate, includes(day) {
                     result.append(Self(person: person, content: .meeting, date: day, id: .meeting(person.id)))
                 }
             }
@@ -67,7 +71,6 @@ struct JournalEntry: Identifiable {
             let search = RecordSearch(query)
             result = result.filter(search.matches)
         }
-        let calendar = Calendar.current
         return result.sorted {
             let order = calendar.compare($0.date, to: $1.date, toGranularity: .day)
             if order != .orderedSame { return order == .orderedDescending }

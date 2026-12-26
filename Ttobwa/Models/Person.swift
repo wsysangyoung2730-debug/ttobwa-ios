@@ -16,6 +16,7 @@ final class Person {
     private var relationValue: String = "지인"
     var isFavorite = false
     @Attribute(.externalStorage) var photo: Data?
+    private var circleNames: String?
     var organization = ""
     var occupation = ""
     var metPlace = ""
@@ -50,6 +51,15 @@ final class Person {
         set { relationValue = newValue.rawValue }
     }
 
+    // A nil value keeps pre-existing profiles unassigned. Names never contain newlines.
+    var circles: [String] {
+        get { circleNames?.components(separatedBy: "\n") ?? [] }
+        set {
+            let names = SocialCircle.unique(newValue)
+            circleNames = names.isEmpty ? nil : names.joined(separator: "\n")
+        }
+    }
+
     var monogram: String {
         let compact = name.filter { !$0.isWhitespace }
         guard let first = compact.first else { return "?" }
@@ -62,7 +72,7 @@ final class Person {
     }
 
     var subtitle: String {
-        [organization, metPlace, occupation, metContext].first { !$0.isEmpty } ?? relation.rawValue
+        [organization, metPlace, occupation, metContext].first { !$0.isEmpty } ?? circles.first ?? relation.rawValue
     }
 
     func matches(_ query: String) -> Bool {

@@ -13,17 +13,17 @@ struct MemoryEditor: View {
     private let person: Person
     private let original: MemoryDraft
 
-    init(person: Person, event: MemoryEvent?) {
-        self.init(person: person, source: .memory(event))
+    init(person: Person, event: MemoryEvent?, initialDate: Date = .now) {
+        self.init(person: person, source: .memory(event), initialDate: initialDate)
     }
 
     init(firstMeetingOf person: Person) {
         self.init(person: person, source: .firstMeeting)
     }
 
-    private init(person: Person, source: MemoryDraft.Source) {
+    private init(person: Person, source: MemoryDraft.Source, initialDate: Date = .now) {
         self.person = person
-        let draft = MemoryDraft(person: person, source: source)
+        let draft = MemoryDraft(person: person, source: source, initialDate: initialDate)
         original = draft
         _draft = State(initialValue: draft)
     }

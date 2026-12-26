@@ -28,13 +28,15 @@ struct PersonEditor: View {
     init(
         person: Person?,
         initialRelation: Relation = .acquaintance,
+        initialCircle: String? = nil,
         onCreate: @escaping (Person) -> Void = { _ in },
         onDelete: @escaping () -> Void = {}
     ) {
         self.person = person
         self.onCreate = onCreate
         self.onDelete = onDelete
-        let draft = ProfileDraft(person: person, initialRelation: initialRelation)
+        var draft = ProfileDraft(person: person, initialRelation: initialRelation)
+        if person == nil, let initialCircle { draft.circles = [initialCircle] }
         original = draft
         _draft = State(initialValue: draft)
         _showDetails = State(initialValue: draft.hasDetails || draft.relation != .acquaintance)
@@ -134,6 +136,13 @@ struct PersonEditor: View {
             }
             .pickerStyle(.segmented)
             .accessibilityIdentifier("person.relation")
+            NavigationLink {
+                CirclePicker(selection: $draft.circles)
+            } label: {
+                LabeledContent("모임", value: draft.circles.isEmpty ? "선택" : draft.circles.joined(separator: " · "))
+                    .lineLimit(2)
+            }
+            .accessibilityIdentifier("person.circles")
             TextField("소속", text: $draft.organization).textContentType(.organizationName)
             TextField("직업", text: $draft.occupation).textContentType(.jobTitle)
             Toggle(isOn: $draft.isFavorite) { Label("즐겨찾기", systemImage: "star") }

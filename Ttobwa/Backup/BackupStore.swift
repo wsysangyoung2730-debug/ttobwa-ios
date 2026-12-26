@@ -45,7 +45,8 @@ struct BackupStore: Sendable {
             }
             profiles.append(BackupArchive.Profile(
                 id: person.id, name: person.name, relation: person.relation.rawValue,
-                isFavorite: person.isFavorite, photo: try account(person.photo),
+                isFavorite: person.isFavorite, circles: person.circles.isEmpty ? nil : person.circles,
+                photo: try account(person.photo),
                 organization: person.organization, occupation: person.occupation,
                 metPlace: person.metPlace, metContext: person.metContext,
                 metDate: person.metDate, birthday: person.birthday,
@@ -122,6 +123,7 @@ private extension BackupArchive.Profile {
         person.id = id
         person.relation = kind
         person.isFavorite = isFavorite
+        person.circles = circles ?? []
         person.photo = photo
         person.organization = organization
         person.occupation = occupation

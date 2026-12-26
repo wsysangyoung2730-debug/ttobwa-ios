@@ -4,23 +4,34 @@ import SwiftUI
 struct JournalView: View {
     @Query(sort: \Person.updatedAt, order: .reverse) private var people: [Person]
     @State private var filter: RecordFilter = .all
-    @State private var composing = false
+    @State private var composing: NewRecord?
     @State private var personEditor = false
     @State private var query = ""
     @State private var today = Date.now
     @State private var showingCalendar = false
     @State private var selection = Date.now
-    @State private var memoryDay: Date?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private struct NewRecord: Identifiable {
+        let id = UUID()
+        let kind: RecordFilter
+        let memoryDay: Date?
+    }
 
     var body: some View {
         NavigationStack {
             List {
-                Picker("기록 종류", selection: $filter) {
+                let picker = Picker("기록 종류", selection: $filter) {
                     ForEach(RecordFilter.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                 }
-                .pickerStyle(.segmented)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
+                if typeSize.isAccessibilitySize {
+                    picker.pickerStyle(.menu)
+                } else {
+                    picker.pickerStyle(.segmented)
+                        .frame(minHeight: 44)
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                }
 
                 if showingCalendar {
                     JournalCalendar(people: people, filter: filter, query: query, today: today,
@@ -31,6 +42,9 @@ struct JournalView: View {
             }
             .navigationTitle("기록")
             .onAppear { today = .now }
+            .onChange(of: today) { previous, current in
+                if Calendar.current.isDate(selection, inSameDayAs: previous) { selection = current }
+            }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in today = .now }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in today = .now }
             .searchable(text: $query, prompt: "사람, 장소, 기록 내용 검색")
@@ -54,9 +68,8 @@ struct JournalView: View {
                     }
                 }
             }
-            .sheet(isPresented: $composing) {
-                NewRecordView(people: people, kind: memoryDay != nil || filter == .memories ? .memories : .memos,
-                              memoryDay: memoryDay)
+            .sheet(item: $composing) { record in
+                NewRecordView(people: people, kind: record.kind, memoryDay: record.memoryDay)
             }
             .sheet(isPresented: $personEditor) { PersonEditor(person: nil) }
         }
@@ -92,8 +105,12 @@ struct JournalView: View {
     }
 
     private func startWriting(on day: Date? = nil) {
-        memoryDay = day
-        if people.isEmpty { personEditor = true } else { composing = true }
+        if people.isEmpty {
+            personEditor = true
+        } else {
+            let kind: RecordFilter = day != nil || filter == .memories ? .memories : .memos
+            composing = NewRecord(kind: kind, memoryDay: day)
+        }
     }
 }
 

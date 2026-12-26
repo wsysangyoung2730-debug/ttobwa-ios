@@ -32,6 +32,7 @@
 		7075A46AF334AC3238EF0985 /* JournalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BB9E455E09ECE6ACE5801D5 /* JournalTests.swift */; };
 		71C1E2D6C89D6F5B24B34303 /* MemoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E785BCDA8B57B9D203E51163 /* MemoStore.swift */; };
 		7CEA86C96F8B16658F50DBDD /* ContactSelectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A6F98BAB486F415EB06631C /* ContactSelectionTests.swift */; };
+		7DEE81F25F18B9D6DF0F7A61 /* CirclePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BCD617CD4CB8DA2F64FDF76 /* CirclePicker.swift */; };
 		8498DE8D6769F0EA7885FD7C /* Storage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C64D88F2528DA04CD4DE99E1 /* Storage.swift */; };
 		88040A46C576C9C6B38FF50A /* LockSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54023FFB35F0CD9D76EC8D20 /* LockSessionTests.swift */; };
 		8BDC35898006A2F09FDABD8E /* Circles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE5D32B5E1E0FBA06F704FD /* Circles.swift */; };
@@ -87,6 +88,7 @@
 		02BF4AEC80C389997A94499E /* PeopleOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeopleOrder.swift; sourceTree = "<group>"; };
 		0A2981F33043D0467E0C618F /* RecordSearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordSearchTests.swift; sourceTree = "<group>"; };
 		0A6F98BAB486F415EB06631C /* ContactSelectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactSelectionTests.swift; sourceTree = "<group>"; };
+		0BCD617CD4CB8DA2F64FDF76 /* CirclePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CirclePicker.swift; sourceTree = "<group>"; };
 		0BD49635CF2C77D992F096CB /* BackupArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupArchive.swift; sourceTree = "<group>"; };
 		0FE25B31BB7BF11739D4A4A3 /* PrivacyContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyContainer.swift; sourceTree = "<group>"; };
 		13A8A15753B6A6E9DFD7F54A /* Records.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Records.swift; sourceTree = "<group>"; };
@@ -224,6 +226,7 @@
 		81C44D9B2340D367372107A6 /* People */ = {
 			isa = PBXGroup;
 			children = (
+				0BCD617CD4CB8DA2F64FDF76 /* CirclePicker.swift */,
 				AFFF5FBA072EFD45EAA254BA /* ContactSelection.swift */,
 				E4AD41C2BF7D0781FC1FF1B9 /* MeetingBriefSection.swift */,
 				02BF4AEC80C389997A94499E /* PeopleOrder.swift */,
@@ -461,6 +464,7 @@
 				AB9EA52A2874CEE25AD91EC1 /* BackupArchive.swift in Sources */,
 				AFD8FF4E7B24E7AF97365869 /* BackupSection.swift in Sources */,
 				571ECFA12F23638479F3EAF2 /* BackupStore.swift in Sources */,
+				7DEE81F25F18B9D6DF0F7A61 /* CirclePicker.swift in Sources */,
 				8BDC35898006A2F09FDABD8E /* Circles.swift in Sources */,
 				4F62FDB9D0ADA9F22BE7A0F5 /* ContactSelection.swift in Sources */,
 				6F8D5489368BD4585BB09158 /* DeviceLock.swift in Sources */,

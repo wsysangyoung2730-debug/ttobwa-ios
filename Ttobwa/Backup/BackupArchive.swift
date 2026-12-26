@@ -125,10 +125,6 @@ struct BackupArchive: Codable, Sendable {
         else { throw BackupFailure.damaged }
     }
 
-    static func read(from url: URL) throws -> Self {
-        try decode(readFile(from: url))
-    }
-
     static func readFile(from url: URL) throws -> Data {
         let granted = url.startAccessingSecurityScopedResource()
         defer { if granted { url.stopAccessingSecurityScopedResource() } }

@@ -34,6 +34,7 @@
 		6F8D5489368BD4585BB09158 /* DeviceLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = A025D350DD91401C29C855D4 /* DeviceLock.swift */; };
 		7075A46AF334AC3238EF0985 /* JournalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BB9E455E09ECE6ACE5801D5 /* JournalTests.swift */; };
 		71C1E2D6C89D6F5B24B34303 /* MemoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E785BCDA8B57B9D203E51163 /* MemoStore.swift */; };
+		7232EB56665694E2592F3AA8 /* BackupPasswordSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9EE3CE8C27DC68026D3FDB9 /* BackupPasswordSheet.swift */; };
 		7CEA86C96F8B16658F50DBDD /* ContactSelectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A6F98BAB486F415EB06631C /* ContactSelectionTests.swift */; };
 		7DEE81F25F18B9D6DF0F7A61 /* CirclePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BCD617CD4CB8DA2F64FDF76 /* CirclePicker.swift */; };
 		8498DE8D6769F0EA7885FD7C /* Storage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C64D88F2528DA04CD4DE99E1 /* Storage.swift */; };
@@ -127,6 +128,7 @@
 		A17C3AAE07DDCB6EB348EF9A /* JournalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalView.swift; sourceTree = "<group>"; };
 		A6FE6B493E5808E2E471FF3B /* MemoryDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryDraft.swift; sourceTree = "<group>"; };
 		AFFF5FBA072EFD45EAA254BA /* ContactSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactSelection.swift; sourceTree = "<group>"; };
+		B9EE3CE8C27DC68026D3FDB9 /* BackupPasswordSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupPasswordSheet.swift; sourceTree = "<group>"; };
 		BB98F674BA761B5F75E6638A /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
 		BB993023C1015E074EFB9CC8 /* SingleContactPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SingleContactPicker.swift; sourceTree = "<group>"; };
 		BCC48E7C2EFA138A9B6BE591 /* Ttobwa.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Ttobwa.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -301,6 +303,7 @@
 			isa = PBXGroup;
 			children = (
 				0BD49635CF2C77D992F096CB /* BackupArchive.swift */,
+				B9EE3CE8C27DC68026D3FDB9 /* BackupPasswordSheet.swift */,
 				4D7D44CBD2926CE7518B4C23 /* BackupSection.swift */,
 				424D10A9D2632068C39AD0F5 /* BackupStore.swift */,
 				117BD3AC2D7C0DDCB7F54FEB /* SecureBackup.swift */,
@@ -472,6 +475,7 @@
 				21125C6E8456FE4EC14E6358 /* AnniversaryDigest.swift in Sources */,
 				096A23E760C95A2DF5A11425 /* AnniversarySections.swift in Sources */,
 				AB9EA52A2874CEE25AD91EC1 /* BackupArchive.swift in Sources */,
+				7232EB56665694E2592F3AA8 /* BackupPasswordSheet.swift in Sources */,
 				AFD8FF4E7B24E7AF97365869 /* BackupSection.swift in Sources */,
 				571ECFA12F23638479F3EAF2 /* BackupStore.swift in Sources */,
 				06D98E1745AFD7E584E75A1F /* CircleFilterBar.swift in Sources */,

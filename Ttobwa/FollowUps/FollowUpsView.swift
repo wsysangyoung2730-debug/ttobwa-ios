@@ -4,7 +4,9 @@ import SwiftUI
 struct FollowUpsView: View {
     let agenda: FollowUpAgenda
     let notice: String?
-    @Binding var showCompleted: Bool
+    enum Filter: Hashable { case pending, completed }
+    @Binding var filter: Filter
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var people: [Person]
     @State private var adding = false
     @State private var profile: Person?
@@ -14,23 +16,15 @@ struct FollowUpsView: View {
     var body: some View {
         NavigationStack {
             List {
-                Picker("상태", selection: $showCompleted) {
-                    Text("예정").tag(false)
-                    Text("완료 \(agenda.finished.count)").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .frame(minHeight: 44)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-                .accessibilityIdentifier("followup.filter")
+                Section { statusPicker }
 
-                if let notice, !showCompleted {
+                if let notice, filter == .pending {
                     Label(notice, systemImage: "bell.badge")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
 
-                if showCompleted {
+                if filter == .completed {
                     let finished = filtered(agenda.finished)
                     if finished.isEmpty { empty }
                     else { group(finished, title: "최근 완료순") }
@@ -45,7 +39,8 @@ struct FollowUpsView: View {
             .listSectionSpacing(16)
             .navigationTitle("챙길 일")
             .navigationDestination(item: $profile) { person in PersonDetailView(person: person) }
-            .searchable(text: $query, prompt: "사람, 챙길 일 검색")
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: "사람, 챙길 일 검색")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("챙길 일 추가", systemImage: "plus") { start() }
@@ -57,10 +52,26 @@ struct FollowUpsView: View {
         }
     }
 
+    @ViewBuilder private var statusPicker: some View {
+        let picker = Picker("상태", selection: $filter) {
+            Text("예정").tag(Filter.pending)
+            Text("완료 \(agenda.finished.count)").tag(Filter.completed)
+        }
+        if typeSize.isAccessibilitySize {
+            picker.pickerStyle(.menu)
+        } else {
+            picker.pickerStyle(.segmented)
+                .frame(minHeight: 44)
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+        }
+    }
+
     @ViewBuilder private var empty: some View {
         if !query.trimmed.isEmpty {
             ContentUnavailableView.search(text: query).listRowBackground(Color.clear)
-        } else if showCompleted {
+        } else if filter == .completed {
             ContentUnavailableView("아직 완료한 일이 없어요", systemImage: "checkmark.circle",
                                    description: Text("예정 목록에서 동그라미를 누르면 여기에 모여요."))
                 .listRowBackground(Color.clear)
@@ -97,7 +108,7 @@ struct FollowUpsView: View {
     private func start() {
         if people.isEmpty { registering = true }
         else {
-            showCompleted = false
+            filter = .pending
             query = ""
             adding = true
         }

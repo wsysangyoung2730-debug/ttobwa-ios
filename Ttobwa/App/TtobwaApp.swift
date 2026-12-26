@@ -55,7 +55,7 @@ struct RootView: View {
     @Query private var items: [FollowUp]
     @Environment(\.scenePhase) private var phase
     @State private var selection = Tab.people
-    @State private var completed = false
+    @State private var planFilter = FollowUpsView.Filter.pending
     @State private var now = Date.now
 
     private enum Tab { case people, journal, plans, search }
@@ -66,7 +66,7 @@ struct RootView: View {
         TabView(selection: $selection) {
             PeopleView().tabItem { Label("사람", systemImage: "person.2.fill") }.tag(Tab.people)
             JournalView().tabItem { Label("기록", systemImage: "book.closed") }.tag(Tab.journal)
-            FollowUpsView(agenda: agenda, notice: notifications.notice, showCompleted: $completed)
+            FollowUpsView(agenda: agenda, notice: notifications.notice, filter: $planFilter)
                 .tabItem { Label("챙길 일", systemImage: "checklist") }
                 .badge(agenda.badge)
                 .tag(Tab.plans)
@@ -74,7 +74,7 @@ struct RootView: View {
         }
         .onChange(of: alerts.openAgenda, initial: true) { _, requested in
             if requested {
-                completed = false
+                planFilter = .pending
                 selection = .plans
                 alerts.openAgenda = false
             }

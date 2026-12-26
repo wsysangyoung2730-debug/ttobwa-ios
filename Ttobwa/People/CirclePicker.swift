@@ -7,8 +7,8 @@ struct CirclePicker: View {
     @State private var input = ""
 
     var body: some View {
-        let groups = Circle.directory(people)
-        let query = Circle.clean(input)
+        let groups = SocialCircle.directory(people)
+        let query = SocialCircle.clean(input)
         let existing = groups.first { $0.id == query.lowercased() }
         let choices = groups.filter {
             !contains($0.name) && (query.isEmpty || $0.name.localizedStandardContains(query))

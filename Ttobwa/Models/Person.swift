@@ -52,7 +52,7 @@ final class Person {
     var circles: [String] {
         get { circleNames?.components(separatedBy: "\n") ?? [] }
         set {
-            let names = Circle.unique(newValue)
+            let names = SocialCircle.unique(newValue)
             circleNames = names.isEmpty ? nil : names.joined(separator: "\n")
         }
     }

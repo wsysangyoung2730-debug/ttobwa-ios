@@ -1,7 +1,7 @@
 import Foundation
 
 /// A name belongs to a profile. An empty group disappears when its last member leaves.
-struct Circle: Identifiable, Equatable {
+struct SocialCircle: Identifiable, Equatable {
     let name: String
     var id: String { name.lowercased() }
     private(set) var count = 1
@@ -16,13 +16,13 @@ struct Circle: Identifiable, Equatable {
         return names.map(clean).filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
     }
 
-    static func directory(_ people: [Person]) -> [Circle] {
-        var groups: [String: Circle] = [:]
+    static func directory(_ people: [Person]) -> [SocialCircle] {
+        var groups: [String: SocialCircle] = [:]
         for person in people {
             for name in person.circles {
                 let key = name.lowercased()
                 if groups[key] == nil {
-                    groups[key] = Circle(name: name)
+                    groups[key] = SocialCircle(name: name)
                 } else {
                     groups[key]?.count += 1
                 }
@@ -45,7 +45,7 @@ enum CircleFilter: Hashable {
         }
     }
 
-    func selectedName(in groups: [Circle]) -> String? {
+    func selectedName(in groups: [SocialCircle]) -> String? {
         guard case .group(let key) = self else { return nil }
         return groups.first { $0.id == key }?.name
     }

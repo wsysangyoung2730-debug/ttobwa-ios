@@ -23,14 +23,14 @@ final class CircleTests: XCTestCase {
         let b = Person(name: "희원")
         a.circles = ["영화", "iOS", "ios"]
         b.circles = ["IOS"]
-        let groups = Circle.directory([a, b])
+        let groups = SocialCircle.directory([a, b])
         XCTAssertEqual(groups.count, 2)
         XCTAssertEqual(groups.first { $0.id == "ios" }?.count, 2)
         XCTAssertEqual(groups.first { $0.id == "영화" }?.count, 1)
         XCTAssertEqual(CircleFilter.group("ios").selectedName(in: groups), "iOS")
         a.circles = []
-        XCTAssertNil(CircleFilter.group("영화").selectedName(in: Circle.directory([a, b])))
-        XCTAssertEqual(Circle.directory([a, b]).first?.count, 1)
+        XCTAssertNil(CircleFilter.group("영화").selectedName(in: SocialCircle.directory([a, b])))
+        XCTAssertEqual(SocialCircle.directory([a, b]).first?.count, 1)
     }
 
     func testFiltersComposeWithRelationAndSearch() {

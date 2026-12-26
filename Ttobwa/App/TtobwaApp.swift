@@ -27,6 +27,10 @@ struct TtobwaApp: App {
 
 struct RootView: View {
     var body: some View {
-        PeopleView()
+        TabView {
+            PeopleView().tabItem { Label("사람", systemImage: "person.2.fill") }
+            JournalView().tabItem { Label("기록", systemImage: "book.closed") }
+            SearchView().tabItem { Label("검색", systemImage: "magnifyingglass") }
+        }
     }
 }

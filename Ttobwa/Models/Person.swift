@@ -37,6 +37,9 @@ final class Person {
     @Relationship(deleteRule: .cascade, inverse: \MemoryEvent.person)
     var memories: [MemoryEvent] = []
 
+    @Relationship(deleteRule: .cascade, inverse: \FollowUp.person)
+    var followUps: [FollowUp] = []
+
     init(name: String) {
         self.id = UUID()
         self.name = name.trimmed

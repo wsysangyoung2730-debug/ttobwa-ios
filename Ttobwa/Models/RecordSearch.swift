@@ -28,6 +28,7 @@ struct RecordSearch {
             if word.matchesName(person.name) { return true }
             if word.initials != nil { return false }
             return word.matchesPhone(person.phone) || profile.contains(where: word.matches) ||
+                person.followUps.contains { word.matches($0.title) } ||
                 person.memos.contains { word.matches($0.text) } ||
                 person.memories.contains { event in
                     word.matches(event.title) || word.matches(event.details) || word.matches(event.place)

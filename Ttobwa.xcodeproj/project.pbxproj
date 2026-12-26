@@ -53,6 +53,7 @@
 		DE78924B1C011C91C50A54DD /* PersonEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2A7FB9F86688B2F40BD5059 /* PersonEditor.swift */; };
 		DEBCF0D54BF46F11BF42B0D0 /* MeetingBriefTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF739A5F92610192557ADF76 /* MeetingBriefTests.swift */; };
 		ED29B3BDAA99126579BCCCD6 /* LockSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 239BD3FDC6A905F00CB398B6 /* LockSession.swift */; };
+		EF60BD1D0DE31496DA9F13A0 /* FollowUp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A025EC5831BA0FFE84B31756 /* FollowUp.swift */; };
 		F1E54FA6ADAF31DDA956ED76 /* Photos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87956BA127B4AEFDA3AD8EF2 /* Photos.swift */; };
 		F26F30E202A467E13BB3D6E7 /* ProfileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB36DB4F4372ACB1ACD761A9 /* ProfileTests.swift */; };
 		F321A691FE9E563A75515F64 /* RecordSearchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A2981F33043D0467E0C618F /* RecordSearchTests.swift */; };
@@ -112,6 +113,7 @@
 		9F828B61FEF4E4337C2B2C5F /* AnniversaryDigestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnniversaryDigestTests.swift; sourceTree = "<group>"; };
 		9FFC8BFCE6A4E45E1B350B4A /* TimelineSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineSections.swift; sourceTree = "<group>"; };
 		A025D350DD91401C29C855D4 /* DeviceLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceLock.swift; sourceTree = "<group>"; };
+		A025EC5831BA0FFE84B31756 /* FollowUp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FollowUp.swift; sourceTree = "<group>"; };
 		A1454FEAD9B0F821659A386E /* Journal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Journal.swift; sourceTree = "<group>"; };
 		A17C3AAE07DDCB6EB348EF9A /* JournalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalView.swift; sourceTree = "<group>"; };
 		A6FE6B493E5808E2E471FF3B /* MemoryDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryDraft.swift; sourceTree = "<group>"; };
@@ -155,6 +157,7 @@
 				0C8A8EF0DBA7A89EE625BC5B /* Anniversaries */,
 				FEC27720D9D744E5C9DFBED3 /* App */,
 				E6C8C9547410589F2A6EE8A0 /* Backup */,
+				6D50D1E1CC29A1A8C464E090 /* FollowUps */,
 				858BC1D489D7532C15EBD75A /* Journal */,
 				DF5CB1A19C3E7035F36D30C6 /* Memos */,
 				F75B205DE26F49C5F03BCEB1 /* Models */,
@@ -214,6 +217,13 @@
 				2A2D03EB4DAFA2395A3FD455 /* TtobwaUITests.swift */,
 			);
 			path = TtobwaUITests;
+			sourceTree = "<group>";
+		};
+		6D50D1E1CC29A1A8C464E090 /* FollowUps */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = FollowUps;
 			sourceTree = "<group>";
 		};
 		81C44D9B2340D367372107A6 /* People */ = {
@@ -294,6 +304,7 @@
 		F75B205DE26F49C5F03BCEB1 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				A025EC5831BA0FFE84B31756 /* FollowUp.swift */,
 				A1454FEAD9B0F821659A386E /* Journal.swift */,
 				9B0E3114D5BC6388C5D1A36B /* MeetingBrief.swift */,
 				C09681BDF8368019957C5B80 /* Person.swift */,
@@ -456,6 +467,7 @@
 				571ECFA12F23638479F3EAF2 /* BackupStore.swift in Sources */,
 				4F62FDB9D0ADA9F22BE7A0F5 /* ContactSelection.swift in Sources */,
 				6F8D5489368BD4585BB09158 /* DeviceLock.swift in Sources */,
+				EF60BD1D0DE31496DA9F13A0 /* FollowUp.swift in Sources */,
 				43E41A80EB77E9B077672BD9 /* Journal.swift in Sources */,
 				60D5225A5DFC13C151407EDA /* JournalView.swift in Sources */,
 				ED29B3BDAA99126579BCCCD6 /* LockSession.swift in Sources */,

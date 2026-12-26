@@ -58,7 +58,9 @@ struct ProfileDraft: Equatable {
         person.occupation = occupation.trimmed
         person.metPlace = metPlace.trimmed
         person.metContext = metContext.trimmed
-        person.metDate = metDate
+        person.metDate = metDate.map {
+            Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: $0) ?? $0
+        }
         person.birthday = birthday
         person.mbti = mbti.trimmed.uppercased()
         person.likes = likes.trimmed

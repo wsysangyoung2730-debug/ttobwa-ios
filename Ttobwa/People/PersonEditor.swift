@@ -104,6 +104,10 @@ struct PersonEditor: View {
         }
     }
 
+    private var endOfToday: Date {
+        Calendar.current.dateInterval(of: .day, for: .now)?.end.addingTimeInterval(-1) ?? .now
+    }
+
     private var meeting: some View {
         Section("첫 만남") {
             TextField("어디서 만났나요?", text: $draft.metPlace)
@@ -113,7 +117,7 @@ struct PersonEditor: View {
                 DatePicker("날짜", selection: Binding(
                     get: { draft.metDate ?? date },
                     set: { draft.metDate = $0 }
-                ), in: ...Date.now, displayedComponents: .date)
+                ), in: ...endOfToday, displayedComponents: .date)
                 .environment(\.locale, Locale(identifier: "ko_KR"))
                 Button("날짜 지우기", role: .destructive) { draft.metDate = nil }
             } else {

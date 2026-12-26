@@ -26,12 +26,7 @@ struct TtobwaApp: App {
 }
 
 struct RootView: View {
-    @Query private var people: [Person]
-
     var body: some View {
-        NavigationStack {
-            List(people) { person in Text(person.name) }
-                .navigationTitle("또봐")
-        }
+        PeopleView()
     }
 }

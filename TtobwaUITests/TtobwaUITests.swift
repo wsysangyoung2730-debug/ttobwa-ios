@@ -155,6 +155,27 @@ final class TtobwaUITests: XCTestCase {
         XCTAssertTrue(toggle.label.contains("Bring book"))
     }
 
+    func testAddSingleMemoryForTwoPeople() throws {
+        let app = try launchIsolatedApp()
+        register(in: app, name: "Nova", from: "uitest.ready")
+        register(in: app, name: "Max", from: "people.add")
+        tap(row(in: app, containing: "Nova"))
+        tap(app.segmentedControls.buttons["타임라인"])
+        tap(app.buttons["detail.add"])
+        let field = app.textFields["memory.title"]
+        tap(field)
+        field.typeText("Picnic")
+        tap(app.descendants(matching: .any).matching(identifier: "memory.participants").firstMatch)
+        tap(row(in: app, containing: "Max"))
+        tap(app.buttons["memory.participants.done"])
+        tap(app.buttons["memory.save"])
+        XCTAssertTrue(row(in: app, containing: "Picnic").waitForExistence(timeout: 5))
+        tap(app.navigationBars.buttons.firstMatch)
+        tap(row(in: app, containing: "Max"))
+        tap(app.segmentedControls.buttons["타임라인"])
+        XCTAssertTrue(row(in: app, containing: "Picnic").waitForExistence(timeout: 5))
+    }
+
     private func launchIsolatedApp() throws -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()

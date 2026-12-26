@@ -57,7 +57,7 @@ struct BackupSection: View {
                 .accessibilityIdentifier("backup.create")
             Button("백업에서 복원", systemImage: "square.and.arrow.down") { importing = true }
                 .accessibilityIdentifier("backup.restore")
-            DisclosureGroup("이전 버전용 내보내기") {
+            DisclosureGroup("다른 형식으로 내보내기") {
                 Button("암호 없이 JSON 저장", systemImage: "lock.open", role: .destructive) { notice = .warn }
             }
             if let activity {
@@ -69,7 +69,7 @@ struct BackupSection: View {
         } header: {
             Text("백업과 복원")
         } footer: {
-            Text("연락처, 메모, 추억, 사진을 암호로 보호해요. 암호화 백업(.ttobwa)과 이전 JSON 파일을 모두 복원할 수 있어요. 원본 기록은 최대 64MB까지 지원해요.")
+            Text("연락처, 모임, 메모, 추억, 챙길 일과 사진을 함께 저장해요. 암호화 백업(.ttobwa)과 이전 JSON 파일 모두 복원할 수 있어요. 원본 기록은 최대 64MB까지 지원해요.")
         }
         .disabled(activity != nil)
         .alert(item: $notice, content: alert)
@@ -103,8 +103,8 @@ struct BackupSection: View {
                          secondaryButton: .cancel(Text("취소")))
         case .confirm(let plan):
             let date = plan.exportedAt.formatted(.dateTime.locale(Locale(identifier: "ko_KR")).year().month().day())
-            let details = "\(date) 백업\n사람 \(plan.people)명 · 메모 \(plan.memos)개 · 추억 \(plan.memories)개"
-            let skipped = "기존 프로필 \(plan.skipped)명과 그 기록은 건너뛰어요. 이름이 같아도 ID가 다르면 별도로 추가해요."
+            let details = "\(date) 백업\n사람 \(plan.people)명 · 메모 \(plan.memos)개 · 추억 \(plan.memories)개 · 챙길 일 \(plan.followUps)개"
+            let skipped = "기존 프로필 \(plan.skipped)명과 그 기록은 건너뛰어요. 이름이 같아도 ID가 다르면 별도로 추가해요.\n챙길 일의 알림은 복원 후 다시 켜 주세요."
             return Alert(title: Text("새 기록을 추가할까요?"),
                          message: Text(details + "\n\n" + skipped),
                          primaryButton: .default(Text("복원")) { restore(plan) },
@@ -160,7 +160,7 @@ struct BackupSection: View {
         perform("기록을 복원하고 있어요", operation: { store in
             try store.restore(plan)
         }) {
-            notice = .message("복원했어요", "사람 \(plan.people)명과 메모 \(plan.memos)개, 추억 \(plan.memories)개를 추가했어요.")
+            notice = .message("복원했어요", "사람 \(plan.people)명과 메모 \(plan.memos)개, 추억 \(plan.memories)개, 챙길 일 \(plan.followUps)개를 추가했어요.")
         }
     }
 

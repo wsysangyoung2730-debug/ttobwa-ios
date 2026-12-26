@@ -11,6 +11,7 @@ struct TtobwaApp: App {
         #endif
     }
 
+    @UIApplicationDelegateAdaptor(AlertDelegate.self) private var alerts
     @State private var container = try? Storage.makeContainer(inMemory: isUITest)
 
     var body: some Scene {
@@ -35,24 +36,60 @@ struct TtobwaApp: App {
     @ViewBuilder private var content: some View {
         #if DEBUG
         if Self.isUITest, let defaults = UserDefaults(suiteName: "com.wsysangyoung.ttobwa.uitests") {
-            RootView()
+            RootView(alerts: alerts, isolated: Self.isUITest)
                 .defaultAppStorage(defaults)
                 .environmentObject(DeviceLock())
         } else {
-            PrivacyContainer { RootView() }
+            PrivacyContainer { RootView(alerts: alerts, isolated: Self.isUITest) }
         }
         #else
-        PrivacyContainer { RootView() }
+        PrivacyContainer { RootView(alerts: alerts, isolated: Self.isUITest) }
         #endif
     }
 }
 
 struct RootView: View {
+    @ObservedObject var alerts: AlertDelegate
+    let isolated: Bool
+    @StateObject private var notifications = FollowUpNotifications()
+    @Query private var items: [FollowUp]
+    @Environment(\.scenePhase) private var phase
+    @State private var selection = Tab.people
+    @State private var completed = false
+    @State private var now = Date.now
+
+    private enum Tab { case people, journal, plans, search }
+
     var body: some View {
-        TabView {
-            PeopleView().tabItem { Label("사람", systemImage: "person.2.fill") }
-            JournalView().tabItem { Label("기록", systemImage: "book.closed") }
-            SearchView().tabItem { Label("검색", systemImage: "magnifyingglass") }
+        let agenda = FollowUpAgenda(items, now: now)
+        let schedule = AlertSchedule(items)
+        TabView(selection: $selection) {
+            PeopleView().tabItem { Label("사람", systemImage: "person.2.fill") }.tag(Tab.people)
+            JournalView().tabItem { Label("기록", systemImage: "book.closed") }.tag(Tab.journal)
+            FollowUpsView(agenda: agenda, notice: notifications.notice, showCompleted: $completed)
+                .tabItem { Label("챙길 일", systemImage: "checklist") }
+                .badge(agenda.badge)
+                .tag(Tab.plans)
+            SearchView().tabItem { Label("검색", systemImage: "magnifyingglass") }.tag(Tab.search)
+        }
+        .onChange(of: alerts.openAgenda, initial: true) { _, requested in
+            if requested {
+                completed = false
+                selection = .plans
+                alerts.openAgenda = false
+            }
+        }
+        .onChange(of: schedule, initial: true) { _, current in
+            if !isolated { notifications.refresh(current) }
+        }
+        .onChange(of: phase) { _, phase in
+            if phase == .active {
+                now = .now
+                if !isolated { notifications.refresh(schedule) }
+            }
+        }
+        .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) {
+            if !items.isEmpty { now = $0 }
         }
     }
 }

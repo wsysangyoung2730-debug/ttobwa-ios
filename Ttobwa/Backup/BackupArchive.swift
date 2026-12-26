@@ -26,7 +26,7 @@ struct BackupArchive: Codable, Sendable {
     static let maxBytes = 64 * 1024 * 1024
     static let maxImageBytes = 8 * 1024 * 1024
     static let signature = "ttobwa.personal-backup"
-    static let currentVersion = 1
+    static let currentVersion = 2
 
     let format: String
     let version: Int
@@ -45,6 +45,14 @@ struct BackupArchive: Codable, Sendable {
         let createdAt, updatedAt: Date
         let memos: [Note]
         let memories: [Event]
+        let followUps: [Plan]?
+    }
+
+    struct Plan: Codable, Sendable {
+        let id: UUID
+        let title: String
+        let dueAt: Date
+        let completedAt: Date?
     }
 
     struct Note: Codable, Sendable {
@@ -81,7 +89,7 @@ struct BackupArchive: Codable, Sendable {
         let decoder = JSONDecoder()
         guard let header = try? decoder.decode(Header.self, from: data),
               header.format == signature else { throw BackupFailure.damaged }
-        guard header.version == currentVersion else { throw BackupFailure.unsupported }
+        guard (1...currentVersion).contains(header.version) else { throw BackupFailure.unsupported }
         guard let archive = try? decoder.decode(Self.self, from: data) else { throw BackupFailure.damaged }
         try archive.validate()
         return archive
@@ -103,6 +111,10 @@ struct BackupArchive: Codable, Sendable {
             try Self.checkImage(profile.photo)
             for memo in profile.memos {
                 try check(memo.id, memo.text, memo.createdAt, memo.updatedAt)
+            }
+            if version >= 2 && profile.followUps == nil { throw BackupFailure.damaged }
+            for plan in profile.followUps ?? [] {
+                try check(plan.id, plan.title, plan.dueAt, plan.completedAt)
             }
             for event in profile.memories {
                 try check(event.id, event.title, event.createdAt, event.updatedAt, event.date)

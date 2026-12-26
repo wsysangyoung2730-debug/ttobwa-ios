@@ -39,6 +39,24 @@ final class MemoryDraftTests: XCTestCase {
         XCTAssertNil(event.photo)
     }
 
+    func testCalendarDatePrefillsANewMemoryWithoutOverridingSavedDates() throws {
+        let context = ModelContext(try Storage.makeContainer(inMemory: true))
+        let person = Person(name: "해준")
+        context.insert(person)
+        let selected = Date(timeIntervalSince1970: 1_700_000_000)
+        var draft = MemoryDraft(person: person, source: .memory(nil), initialDate: selected)
+        XCTAssertTrue(Calendar.current.isDate(draft.date, inSameDayAs: selected))
+        draft.title = "사진전"
+        try draft.save(for: person, in: context)
+
+        let event = try XCTUnwrap(person.memories.first)
+        let editing = MemoryDraft(person: person, source: .memory(event), initialDate: .now)
+        XCTAssertTrue(Calendar.current.isDate(editing.date, inSameDayAs: selected))
+        let month = JournalMonth(people: [person], containing: selected)
+        let day = month.days.first { month.calendar.isDate($0.date, inSameDayAs: selected) }
+        XCTAssertEqual(day?.entries.map(\.id), [.memory(event.id)])
+    }
+
     func testFirstMeetingSavesOnlyToProfileAndDateCanBeCleared() throws {
         let storage = try Storage.makeContainer(inMemory: true)
         let context = ModelContext(storage)

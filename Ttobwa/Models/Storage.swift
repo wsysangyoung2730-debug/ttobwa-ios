@@ -3,7 +3,7 @@ import SwiftData
 
 enum Storage {
     static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
-        let schema = Schema([Person.self, Memo.self, MemoryEvent.self])
+        let schema = Schema([Person.self, Memo.self, MemoryEvent.self, FollowUp.self])
         let configuration = ModelConfiguration(
             schema: schema, isStoredInMemoryOnly: inMemory, cloudKitDatabase: .none
         )

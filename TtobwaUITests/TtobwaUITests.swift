@@ -76,6 +76,106 @@ final class TtobwaUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any).matching(empty).firstMatch.waitForExistence(timeout: 5))
     }
 
+    func testCreateCircleAndFilterPeople() throws {
+        let app = try launchIsolatedApp()
+        register(in: app, name: "Iris", from: "uitest.ready")
+        tap(app.buttons["people.add"])
+        let field = app.textFields["person.name"]
+        tap(field)
+        field.typeText("Sonny")
+        tap(app.descendants(matching: .any).matching(identifier: "person.circles").firstMatch)
+        let input = app.textFields["circles.input"]
+        tap(input)
+        input.typeText("Bookclub")
+        tap(app.buttons["circles.create"])
+        tap(app.navigationBars["모임 선택"].buttons.firstMatch)
+        tap(app.buttons["person.save"])
+        let member = row(in: app, containing: "Sonny")
+        let other = row(in: app, containing: "Iris")
+        XCTAssertTrue(member.waitForExistence(timeout: 5))
+        tap(app.buttons["Bookclub"].firstMatch)
+        waitUntilGone(other)
+        XCTAssertTrue(member.exists)
+        tap(app.buttons["모임 전체"])
+        XCTAssertTrue(other.waitForExistence(timeout: 5))
+    }
+
+    func testReviewMemoAndFindOriginalOnCalendar() throws {
+        let app = try launchIsolatedApp()
+        register(in: app, name: "Dana", from: "uitest.ready")
+        tap(row(in: app, containing: "Dana"))
+        tap(app.segmentedControls.buttons["메모"])
+        tap(app.buttons["detail.add"])
+        let memo = app.descendants(matching: .any).matching(identifier: "memo.text").firstMatch
+        tap(memo)
+        memo.typeText("ENFP")
+        tap(app.buttons["memo.edit.mbti"])
+        let field = app.textFields["memo.correction"]
+        tap(field)
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4) + "ISTJ")
+        tap(app.buttons["memo.correction.select"])
+        tap(app.buttons["memo.save"])
+        XCTAssertTrue(row(in: app, containing: "ENFP").waitForExistence(timeout: 5))
+        tap(app.segmentedControls.buttons["프로필"])
+        let updated = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'ISTJ'")).firstMatch
+        XCTAssertTrue(updated.waitForExistence(timeout: 5))
+        tap(app.navigationBars.buttons.firstMatch)
+        tap(app.tabBars.buttons["기록"])
+        tap(app.buttons["journal.calendar"])
+        let day = Calendar.current.component(.day, from: .now)
+        let today = app.buttons["calendar.day.\(day)"]
+        XCTAssertTrue(today.waitForExistence(timeout: 5))
+        XCTAssertTrue((today.value as? String)?.contains("메모 1건") == true)
+        tap(app.buttons["calendar.previous"])
+        tap(app.buttons["calendar.today"])
+        XCTAssertTrue(today.isSelected)
+    }
+
+    func testCreateCompleteAndReopenFollowUp() throws {
+        let app = try launchIsolatedApp()
+        register(in: app, name: "Toby", from: "uitest.ready")
+        tap(row(in: app, containing: "Toby"))
+        tap(app.buttons["profile.followup"])
+        let field = app.descendants(matching: .any).matching(identifier: "followup.title").firstMatch
+        tap(field)
+        XCTAssertFalse(app.buttons["followup.save"].isEnabled)
+        field.typeText("Bring book")
+        tap(app.buttons["followup.save"])
+        let toggle = app.buttons["followup.toggle"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        tap(app.navigationBars.buttons.firstMatch)
+        tap(app.tabBars.buttons["챙길 일"])
+        tap(toggle)
+        waitUntilGone(toggle)
+        tap(app.segmentedControls.buttons["완료 1"])
+        tap(toggle)
+        waitUntilGone(toggle)
+        tap(app.segmentedControls.buttons["예정"])
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertTrue(toggle.label.contains("Bring book"))
+    }
+
+    func testAddSingleMemoryForTwoPeople() throws {
+        let app = try launchIsolatedApp()
+        register(in: app, name: "Nova", from: "uitest.ready")
+        register(in: app, name: "Max", from: "people.add")
+        tap(row(in: app, containing: "Nova"))
+        tap(app.segmentedControls.buttons["타임라인"])
+        tap(app.buttons["detail.add"])
+        let field = app.textFields["memory.title"]
+        tap(field)
+        field.typeText("Picnic")
+        tap(app.descendants(matching: .any).matching(identifier: "memory.participants").firstMatch)
+        tap(row(in: app, containing: "Max"))
+        tap(app.buttons["memory.participants.done"])
+        tap(app.buttons["memory.save"])
+        XCTAssertTrue(row(in: app, containing: "Picnic").waitForExistence(timeout: 5))
+        tap(app.navigationBars.buttons.firstMatch)
+        tap(row(in: app, containing: "Max"))
+        tap(app.segmentedControls.buttons["타임라인"])
+        XCTAssertTrue(row(in: app, containing: "Picnic").waitForExistence(timeout: 5))
+    }
+
     private func launchIsolatedApp() throws -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()

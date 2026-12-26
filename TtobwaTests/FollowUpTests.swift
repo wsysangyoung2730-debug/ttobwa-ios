@@ -111,3 +111,36 @@ final class FollowUpTests: XCTestCase {
         XCTAssertNil(legacy.people.first?.followUps)
     }
 }
+
+extension FollowUpTests {
+    func testAlertsIgnoreNamesAndCancelOnChanges() throws {
+        let person = Person(name: "연락처")
+        let task = FollowUp(title: "만나기로 한 곳", dueAt: now.addingTimeInterval(300), person: person)
+        XCTAssertTrue(AlertSchedule([task]).requests.isEmpty)
+        task.wantsAlert = true
+        let request = try XCTUnwrap(AlertSchedule([task]).upcoming(now: now).first)
+        XCTAssertFalse(request.identifier.contains(person.name))
+        XCTAssertFalse(request.identifier.contains(task.title))
+        let pending = [request.identifier, "unrelated"]
+        task.dueAt = now.addingTimeInterval(600)
+        let updated = AlertSchedule([task])
+        XCTAssertEqual(updated.obsolete(in: pending, now: now), [request.identifier])
+        XCTAssertTrue(updated.upcoming(now: task.dueAt).isEmpty)
+        task.completedAt = now
+        XCTAssertTrue(AlertSchedule([task]).requests.isEmpty)
+        XCTAssertEqual(AlertSchedule([]).obsolete(in: pending, now: now), [request.identifier])
+    }
+
+    func testAlertLimitPrioritizesSoonest() {
+        let person = Person(name: "가람")
+        let records = (-4...72).map { offset in
+            let plan = FollowUp(title: "약속", dueAt: now.addingTimeInterval(Double(offset * 60)), person: person)
+            plan.wantsAlert = true
+            return plan
+        }
+        let queued = AlertSchedule(records.reversed()).upcoming(now: now)
+        XCTAssertEqual(queued.count, 60)
+        XCTAssertEqual(queued.first?.date, now.addingTimeInterval(60))
+        XCTAssertEqual(queued.last?.date, now.addingTimeInterval(3600))
+    }
+}

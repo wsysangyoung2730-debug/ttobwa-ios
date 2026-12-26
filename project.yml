@@ -24,6 +24,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.wsysangyoung.ttobwa
         INFOPLIST_KEY_CFBundleDisplayName: 또봐
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "앱 잠금 설정을 바꾸거나 기록을 열 때 본인인지 확인해요."
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES

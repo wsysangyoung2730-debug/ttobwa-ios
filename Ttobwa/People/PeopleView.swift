@@ -10,6 +10,7 @@ struct PeopleView: View {
     @State private var relation: Relation?
     @State private var editor: Editor?
     @State private var saveFailed = false
+    @State private var settings = false
 
     private struct Editor: Identifiable {
         let id = UUID()
@@ -36,6 +37,9 @@ struct PeopleView: View {
                 PersonDetailView(person: person)
             }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("설정", systemImage: "gearshape") { settings = true }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Picker("정렬 기준", selection: $order) {
@@ -52,6 +56,7 @@ struct PeopleView: View {
                         .accessibilityIdentifier("people.add")
                 }
             }
+            .sheet(isPresented: $settings) { SettingsView() }
             .sheet(item: $editor) { route in
                 PersonEditor(person: route.person, initialRelation: relation ?? .acquaintance,
                              onCreate: { profile in

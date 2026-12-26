@@ -8,6 +8,7 @@ struct BackupPreview: Sendable {
 
     var people: Int { additions.count }
     var memos: Int { additions.reduce(0) { $0 + $1.memos.count } }
+    var followUps: Int { additions.reduce(0) { $0 + ($1.followUps?.count ?? 0) } }
     var memories: Int { additions.reduce(0) { $0 + $1.memories.count } }
 }
 
@@ -39,6 +40,9 @@ struct BackupStore: Sendable {
                                     details: $0.details, photo: try account($0.photo),
                                     createdAt: $0.createdAt, updatedAt: $0.updatedAt)
             }
+            let plans = person.followUps.map {
+                BackupArchive.Plan(id: $0.id, title: $0.title, dueAt: $0.dueAt, completedAt: $0.completedAt)
+            }
             profiles.append(BackupArchive.Profile(
                 id: person.id, name: person.name, relation: person.relation.rawValue,
                 isFavorite: person.isFavorite, photo: try account(person.photo),
@@ -47,7 +51,8 @@ struct BackupStore: Sendable {
                 metDate: person.metDate, birthday: person.birthday,
                 mbti: person.mbti, likes: person.likes, dislikes: person.dislikes,
                 hobbies: person.hobbies, traits: person.traits, instagram: person.instagram, phone: person.phone,
-                createdAt: person.createdAt, updatedAt: person.updatedAt, memos: notes, memories: events
+                createdAt: person.createdAt, updatedAt: person.updatedAt, memos: notes, memories: events,
+                followUps: plans
             ))
         }
 
@@ -92,6 +97,9 @@ struct BackupStore: Sendable {
     }
 
     private func checkChildren(_ additions: [BackupArchive.Profile], in context: ModelContext) throws {
+        var plans = FetchDescriptor<FollowUp>()
+        plans.propertiesToFetch = [\.id]
+        let planIDs = Set(try context.fetch(plans).map(\.id))
         var notes = FetchDescriptor<Memo>()
         var events = FetchDescriptor<MemoryEvent>()
         notes.propertiesToFetch = [\.id]
@@ -99,7 +107,8 @@ struct BackupStore: Sendable {
         let memoIDs = Set(try context.fetch(notes).map(\.id))
         let eventIDs = Set(try context.fetch(events).map(\.id))
         for profile in additions {
-            guard !profile.memos.contains(where: { memoIDs.contains($0.id) }),
+            guard !(profile.followUps ?? []).contains(where: { planIDs.contains($0.id) }),
+                  !profile.memos.contains(where: { memoIDs.contains($0.id) }),
                   !profile.memories.contains(where: { eventIDs.contains($0.id) })
             else { throw BackupFailure.conflict }
         }
@@ -131,6 +140,13 @@ private extension BackupArchive.Profile {
         person.updatedAt = updatedAt
         context.insert(person)
 
+        // 다른 기기에서 복원해도 알림은 사용자가 다시 켤 때만 예약한다.
+        for raw in followUps ?? [] {
+            let plan = FollowUp(title: raw.title, dueAt: raw.dueAt, person: person)
+            plan.id = raw.id
+            plan.completedAt = raw.completedAt
+            context.insert(plan)
+        }
         for raw in memos {
             let memo = Memo(text: raw.text, person: person)
             memo.id = raw.id
